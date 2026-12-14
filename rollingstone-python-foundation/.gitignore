@@ -1,0 +1,14 @@
+
+.env
+
+.env.*
+
+!.env.example
+
+.venv/
+
+audit/
+
+__pycache__/
+
+*.pyc

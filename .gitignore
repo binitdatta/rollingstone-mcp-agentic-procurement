@@ -1,0 +1,401 @@
+cd /Users/binit.datta/Development/OpenSource/rollingstone-mcp-agentic-procurement
+
+cat > .gitignore <<'EOF'
+# ============================================================
+# RollingStone MCP Agentic Procurement Platform
+# Enterprise Agentic AI | Python | Spring Boot | Keycloak
+# ============================================================
+
+# ============================================================
+# 1. Operating System Files
+# ============================================================
+
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+Thumbs.db
+Desktop.ini
+
+# ============================================================
+# 2. IntelliJ IDEA / PyCharm / JetBrains
+# ============================================================
+
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.idea_modules/
+
+# ============================================================
+# 3. Eclipse / Spring Tool Suite
+# ============================================================
+
+.project
+.classpath
+.settings/
+.factorypath
+.apt_generated/
+.springBeans
+.sts4-cache/
+bin/
+
+# ============================================================
+# 4. Visual Studio Code
+# ============================================================
+
+.vscode/
+.history/
+*.code-workspace
+
+# ============================================================
+# 5. Java / Spring Boot / Maven
+# ============================================================
+
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.hprof
+hs_err_pid*
+replay_pid*
+
+.m2/
+.mvn/timing.properties
+
+!**/.mvn/wrapper/maven-wrapper.jar
+!**/.mvn/wrapper/maven-wrapper.properties
+
+dependency-reduced-pom.xml
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+buildNumber.properties
+
+# Gradle - future compatibility
+
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# ============================================================
+# 6. Python Virtual Environments
+# ============================================================
+
+.venv/
+venv/
+env/
+ENV/
+virtualenv/
+.python-version
+
+# ============================================================
+# 7. Python Generated Files and Packaging
+# ============================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+dist/
+wheels/
+pip-wheel-metadata/
+MANIFEST
+.installed.cfg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ============================================================
+# 8. Python Testing and Code Quality
+# ============================================================
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.pyre/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+coverage/
+htmlcov/
+.hypothesis/
+test-results/
+junit.xml
+
+# ============================================================
+# 9. Environment Variables and Secrets
+# ============================================================
+
+.env
+.env.*
+.envrc
+*.env
+
+!.env.example
+!.env.sample
+!.env.template
+
+secrets/
+credentials/
+.secret/
+.secrets/
+credentials.json
+client-secret.json
+client-secrets.json
+service-account-key.json
+secrets.json
+secrets.yml
+secrets.yaml
+secrets.properties
+
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secrets.yml
+application-secrets.yaml
+application-secrets.properties
+
+# ============================================================
+# 10. Certificates, Private Keys and Truststores
+# ============================================================
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.truststore
+*.pkcs12
+*.csr
+*.keytab
+id_rsa
+id_ed25519
+
+# ============================================================
+# 11. Keycloak Runtime and Sensitive Exports
+# ============================================================
+
+/keycloak/data/
+/keycloak/logs/
+/keycloak/runtime/
+/keycloak/cache/
+/keycloak/tmp/
+/keycloak/conf/keycloak.local.conf
+/keycloak/exports/
+/keycloak/backups/
+
+**/realm-export.json
+**/*-realm-export.json
+**/*-users-export.json
+**/*-users-*.json
+**/*-client-secret.json
+
+# Sanitized realm and partial-import JSON files remain tracked.
+
+# ============================================================
+# 12. Database Runtime Files and Backups
+# ============================================================
+
+/database/data/
+/database/dumps/
+/database/backups/
+/database/exports/
+/database/runtime/
+
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.ibd
+*.frm
+*.MYD
+*.MYI
+
+ibdata*
+ib_logfile*
+mysql-bin.*
+binlog.*
+
+*.sql.gz
+*.sql.bz2
+*.sql.xz
+*.dump
+*.bak.sql
+*.backup.sql
+*-dump.sql
+*-backup.sql
+
+# SQL schema, migration and synthetic seed scripts remain tracked.
+
+# ============================================================
+# 13. AI Governance, MCP and Application Audit Logs
+# ============================================================
+
+audit/
+audits/
+logs/
+log/
+traces/
+telemetry/
+runtime/
+*.log
+*.log.*
+*.jsonl
+*.ndjson
+*.trace
+*.pid
+*.pid.lock
+
+# Generated AI execution and diagnostic artifacts
+
+execution-history/
+conversation-history/
+llm-responses/
+llm-cache/
+mcp-cache/
+mcp-sessions/
+audit-exports/
+governance-exports/
+token-cache/
+tokens.json
+access-token.json
+refresh-token.json
+
+# ============================================================
+# 14. AI / ML Generated Artifacts
+# ============================================================
+
+models/
+checkpoints/
+embeddings/
+vectorstore/
+chroma_db/
+.faiss/
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.pkl
+*.pickle
+
+# ============================================================
+# 15. Flask Runtime
+# ============================================================
+
+instance/
+.webassets-cache/
+.flaskenv
+
+# ============================================================
+# 16. Node.js / Angular / React - Future UI Development
+# ============================================================
+
+node_modules/
+.npm/
+.yarn/cache/
+.pnpm-store/
+.angular/cache/
+.next/
+.nuxt/
+.cache/
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ============================================================
+# 17. Cloud, Kubernetes and Infrastructure
+# ============================================================
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+
+!*.example.tfvars
+
+.kube/
+kubeconfig
+kubeconfig.yaml
+kubeconfig.yml
+.aws/
+.azure/
+.gcloud/
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# ============================================================
+# 18. Temporary Files and Editor Backups
+# ============================================================
+
+tmp/
+temp/
+*.tmp
+*.temp
+*.swp
+*.swo
+*.swn
+*.orig
+*.bak
+*.backup
+*.rej
+*~
+*.old
+pom.xml.bak*
+pom.xml.backup*
+
+# ============================================================
+# 19. Generated Distribution Archives
+# ============================================================
+
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.gz
+
+# Local archive directory
+
+/archive/
+
+# ============================================================
+# 20. Local Documentation and Diagnostic Outputs
+# ============================================================
+
+diagnostics/
+debug-output/
+local-reports/
+implementation-input/
+*_implementation_input.txt
+nohup.out
+
+# ============================================================
+# END - RollingStone Repository Git Ignore
+# ============================================================
+EOF
+
+# Maven module registration backups
+pom.xml.before-*

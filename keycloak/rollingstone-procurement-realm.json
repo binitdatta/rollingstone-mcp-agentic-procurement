@@ -1,0 +1,796 @@
+{
+  "realm": "rollingstone-procurement",
+  "displayName": "RollingStone AI Procurement",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "passwordPolicy": "length(12) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1) and notUsername",
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "eventsListeners": [
+    "jboss-logging"
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "supplier.read",
+        "description": "supplier read"
+      },
+      {
+        "name": "supplier.update",
+        "description": "supplier update"
+      },
+      {
+        "name": "inventory.read",
+        "description": "inventory read"
+      },
+      {
+        "name": "inventory.adjust",
+        "description": "inventory adjust"
+      },
+      {
+        "name": "procurement.read",
+        "description": "procurement read"
+      },
+      {
+        "name": "procurement.draft",
+        "description": "procurement draft"
+      },
+      {
+        "name": "procurement.submit",
+        "description": "procurement submit"
+      },
+      {
+        "name": "procurement.approve",
+        "description": "procurement approve"
+      },
+      {
+        "name": "procurement.cancel",
+        "description": "procurement cancel"
+      },
+      {
+        "name": "receiving.read",
+        "description": "receiving read"
+      },
+      {
+        "name": "procurement-manager",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "supplier.read",
+            "inventory.read",
+            "procurement.read",
+            "receiving.read",
+            "procurement.draft",
+            "procurement.submit",
+            "procurement.approve",
+            "procurement.cancel"
+          ]
+        }
+      },
+      {
+        "name": "supplier-manager",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "supplier.read",
+            "inventory.read",
+            "procurement.read",
+            "receiving.read",
+            "supplier.update"
+          ]
+        }
+      },
+      {
+        "name": "inventory-manager",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "supplier.read",
+            "inventory.read",
+            "procurement.read",
+            "receiving.read",
+            "inventory.adjust"
+          ]
+        }
+      },
+      {
+        "name": "ai-procurement-analyst",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "supplier.read",
+            "inventory.read",
+            "procurement.read",
+            "receiving.read",
+            "procurement.draft",
+            "procurement.submit"
+          ]
+        }
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "procurement-chatbot",
+      "name": "procurement-chatbot",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "access-supplier-mcp",
+        "access-inventory-mcp",
+        "access-procurement-mcp",
+        "access-receiving-mcp"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "business-realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ],
+      "secret": "51gGLpe7qv6JjgdZAXyM7n-uCllVVA6w519B-RjUT9U",
+      "redirectUris": [
+        "http://localhost:5001/oauth2/callback"
+      ]
+    },
+    {
+      "clientId": "supplier-chatbot",
+      "name": "supplier-chatbot",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "access-supplier-mcp",
+        "access-inventory-mcp",
+        "access-procurement-mcp",
+        "access-receiving-mcp"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "business-realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ],
+      "secret": "kccRkoO4yKmhLtrt2JHLAmk4lLMEeY3NmHXmN0Win9I",
+      "redirectUris": [
+        "http://localhost:5002/oauth2/callback"
+      ]
+    },
+    {
+      "clientId": "inventory-chatbot",
+      "name": "inventory-chatbot",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "access-supplier-mcp",
+        "access-inventory-mcp",
+        "access-procurement-mcp",
+        "access-receiving-mcp"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "business-realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ],
+      "secret": "Uy0xSLQcU36F2khaKFSsztW74EG2sTL53n6D1moiHms",
+      "redirectUris": [
+        "http://localhost:5003/oauth2/callback"
+      ]
+    },
+    {
+      "clientId": "ai-procurement-employee",
+      "name": "ai-procurement-employee",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [
+        "access-supplier-mcp",
+        "access-inventory-mcp",
+        "access-procurement-mcp",
+        "access-receiving-mcp"
+      ],
+      "attributes": {},
+      "protocolMappers": [
+        {
+          "name": "business-realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ],
+      "secret": "LQEFTXI88QPd_9HD1owSRvpkoiXIlgK5NpR0BQtwnmg"
+    },
+    {
+      "clientId": "supplier-mcp",
+      "name": "supplier-mcp",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [],
+      "attributes": {
+        "standard.token.exchange.enabled": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-supplier-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "supplier-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "business-realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ],
+      "secret": "hlrYWOZI1_LEeASkm39Tp-qFAv2xEqLGrfNbazwGR9E"
+    },
+    {
+      "clientId": "supplier-api",
+      "name": "supplier-api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [],
+      "attributes": {},
+      "protocolMappers": []
+    },
+    {
+      "clientId": "inventory-mcp",
+      "name": "inventory-mcp",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [],
+      "attributes": {
+        "standard.token.exchange.enabled": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-inventory-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "inventory-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "business-realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ],
+      "secret": "pCI1khvyh2F_o3x4RyoOTBMATgUd4Dz6qguN9Zy583M"
+    },
+    {
+      "clientId": "inventory-api",
+      "name": "inventory-api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [],
+      "attributes": {},
+      "protocolMappers": []
+    },
+    {
+      "clientId": "procurement-mcp",
+      "name": "procurement-mcp",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [],
+      "attributes": {
+        "standard.token.exchange.enabled": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-procurement-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "procurement-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "business-realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ],
+      "secret": "q89KNRh3_NG3hLyEdez6QzceKb4B7L2cAVuZb4p-BFI"
+    },
+    {
+      "clientId": "procurement-api",
+      "name": "procurement-api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [],
+      "attributes": {},
+      "protocolMappers": []
+    },
+    {
+      "clientId": "receiving-mcp",
+      "name": "receiving-mcp",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [],
+      "attributes": {
+        "standard.token.exchange.enabled": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-receiving-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "receiving-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "business-realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ],
+      "secret": "cmokwhqF8vSJlc7hufif0UQmtgv6i4Mi4c8GDtWW6qI"
+    },
+    {
+      "clientId": "receiving-api",
+      "name": "receiving-api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [],
+      "attributes": {},
+      "protocolMappers": []
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "access-supplier-mcp",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-supplier-mcp",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "supplier-mcp",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "access-inventory-mcp",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-inventory-mcp",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "inventory-mcp",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "access-procurement-mcp",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-procurement-mcp",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "procurement-mcp",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "access-receiving-mcp",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-receiving-mcp",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "receiving-mcp",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "scopeMappings": [
+    {
+      "client": "procurement-chatbot",
+      "roles": [
+        "supplier.read",
+        "supplier.update",
+        "inventory.read",
+        "inventory.adjust",
+        "procurement.read",
+        "procurement.draft",
+        "procurement.submit",
+        "procurement.approve",
+        "procurement.cancel",
+        "receiving.read"
+      ]
+    },
+    {
+      "client": "supplier-chatbot",
+      "roles": [
+        "supplier.read",
+        "supplier.update",
+        "inventory.read",
+        "inventory.adjust",
+        "procurement.read",
+        "procurement.draft",
+        "procurement.submit",
+        "procurement.approve",
+        "procurement.cancel",
+        "receiving.read"
+      ]
+    },
+    {
+      "client": "inventory-chatbot",
+      "roles": [
+        "supplier.read",
+        "supplier.update",
+        "inventory.read",
+        "inventory.adjust",
+        "procurement.read",
+        "procurement.draft",
+        "procurement.submit",
+        "procurement.approve",
+        "procurement.cancel",
+        "receiving.read"
+      ]
+    },
+    {
+      "client": "ai-procurement-employee",
+      "roles": [
+        "supplier.read",
+        "inventory.read",
+        "procurement.read",
+        "receiving.read",
+        "procurement.draft",
+        "procurement.submit"
+      ]
+    },
+    {
+      "client": "supplier-mcp",
+      "roles": [
+        "supplier.read",
+        "supplier.update"
+      ]
+    },
+    {
+      "client": "inventory-mcp",
+      "roles": [
+        "inventory.read",
+        "inventory.adjust"
+      ]
+    },
+    {
+      "client": "procurement-mcp",
+      "roles": [
+        "procurement.read",
+        "procurement.draft",
+        "procurement.submit",
+        "procurement.approve",
+        "procurement.cancel"
+      ]
+    },
+    {
+      "client": "receiving-mcp",
+      "roles": [
+        "receiving.read"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-ai-procurement-employee",
+      "enabled": true,
+      "serviceAccountClientId": "ai-procurement-employee",
+      "realmRoles": [
+        "ai-procurement-analyst"
+      ]
+    },
+    {
+      "username": "alice",
+      "firstName": "Alice",
+      "lastName": "Demo",
+      "email": "alice@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": [
+        "procurement-manager"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo-iug-2JDSTj8OdCEW!Aa9",
+          "temporary": true
+        }
+      ]
+    },
+    {
+      "username": "bob",
+      "firstName": "Bob",
+      "lastName": "Demo",
+      "email": "bob@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": [
+        "supplier-manager"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo-n0V11YNGsshdSV64!Aa9",
+          "temporary": true
+        }
+      ]
+    },
+    {
+      "username": "carol",
+      "firstName": "Carol",
+      "lastName": "Demo",
+      "email": "carol@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": [
+        "inventory-manager"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo-X74GOkORqj-WjZoI!Aa9",
+          "temporary": true
+        }
+      ]
+    }
+  ]
+}

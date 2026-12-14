@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: procurement-service
+  config:
+    import: classpath:rollingstone-platform.yml
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/procurement_db}
+    username: ${DB_USER:procurement_app}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      mode: never
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/rollingstone-procurement}
+          audiences:
+            - procurement-api
+server:
+  port: ${SERVER_PORT:8083}

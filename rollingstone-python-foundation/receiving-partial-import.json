@@ -1,0 +1,43 @@
+{
+  "ifResourceExists": "SKIP",
+  "clients": [
+    {
+      "enabled": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "clientId": "receiving-api",
+      "name": "Receiving REST API",
+      "bearerOnly": true
+    },
+    {
+      "enabled": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "clientId": "receiving-mcp",
+      "name": "Receiving MCP Server",
+      "bearerOnly": false,
+      "clientAuthenticatorType": "client-secret",
+      "attributes": {
+        "standard.token.exchange.enabled": "true",
+        "access.token.lifespan": "300"
+      },
+      "defaultClientScopes": [],
+      "optionalClientScopes": [],
+      "protocolMappers": []
+    }
+  ]
+}
