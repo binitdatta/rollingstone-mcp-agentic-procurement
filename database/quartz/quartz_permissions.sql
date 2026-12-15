@@ -1,0 +1,11 @@
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_BLOB_TRIGGERS` TO 'rollingstone_ai_employee_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_CALENDARS` TO 'rollingstone_ai_employee_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_CRON_TRIGGERS` TO 'rollingstone_ai_employee_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_FIRED_TRIGGERS` TO 'rollingstone_ai_employee_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_JOB_DETAILS` TO 'rollingstone_ai_employee_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_LOCKS` TO 'rollingstone_ai_employee_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_PAUSED_TRIGGER_GRPS` TO 'rollingstone_ai_employee_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_SCHEDULER_STATE` TO 'rollingstone_ai_employee_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_SIMPLE_TRIGGERS` TO 'rollingstone_ai_employee_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_SIMPROP_TRIGGERS` TO 'rollingstone_ai_employee_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON ai_employee_db.`QRTZ_TRIGGERS` TO 'rollingstone_ai_employee_app'@'localhost';

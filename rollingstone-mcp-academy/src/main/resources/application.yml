@@ -1,0 +1,9 @@
+server:
+  address: 127.0.0.1
+  port: ${ACADEMY_PORT:8131}
+spring:
+  application:
+    name: rollingstone-mcp-academy
+  thymeleaf:
+    cache: true
+server.error.include-message: never

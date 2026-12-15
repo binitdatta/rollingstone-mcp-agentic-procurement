@@ -1,0 +1,3 @@
+
+/* MCP Academy integration complexity calculator */
+(()=>{const a=document.getElementById('mcp-apps'),d=document.getElementById('mcp-domains');if(!a||!d)return;function update(){const A=a.valueAsNumber,D=d.valueAsNumber,valid=a.checkValidity()&&d.checkValidity()&&Number.isInteger(A)&&Number.isInteger(D);document.getElementById('mcp-pairs').textContent=valid?(A*D).toLocaleString():'—';document.getElementById('mcp-servers').textContent=valid?D.toLocaleString():'—';document.getElementById('mcp-ratio').style.width=valid?(100/A)+'%':'0%';}a.addEventListener('input',update);d.addEventListener('input',update);update();})();

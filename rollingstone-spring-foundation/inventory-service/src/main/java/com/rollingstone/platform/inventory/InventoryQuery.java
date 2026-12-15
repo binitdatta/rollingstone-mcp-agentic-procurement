@@ -1,5 +1,8 @@
 package com.rollingstone.platform.inventory;
-/** Fixed query catalog: no client-supplied SQL identifiers. */
+
+/**
+ * Fixed query catalog: no client-supplied SQL identifiers.
+ */
 enum InventoryQuery {
     PRODUCTS("SELECT p.product_sku, p.product_name, c.category_code, c.category_name, p.uom, p.status, p.created_at FROM product p JOIN product_category c ON c.id=p.category_id", "product_sku", false, true, false),
     WAREHOUSES("SELECT warehouse_code, warehouse_name, city, state_region, country_code, time_zone, status FROM warehouse", "warehouse_code", true, false, false),
@@ -13,7 +16,12 @@ enum InventoryQuery {
     CANDIDATES("SELECT warehouse_code, product_sku, product_name, available_qty, safety_stock_qty, reorder_point_qty, target_stock_qty, avg_daily_demand, days_of_cover, stock_status, gross_replenishment_qty FROM v_replenishment_candidates WHERE stock_status IN ('CRITICAL','REORDER')", "CASE WHEN stock_status='CRITICAL' THEN 0 ELSE 1 END, warehouse_code, product_sku", true, true, false);
     final String sql, order;
     final boolean warehouse, product, dates;
+
     InventoryQuery(String sql, String order, boolean warehouse, boolean product, boolean dates) {
-        this.sql=sql; this.order=order; this.warehouse=warehouse; this.product=product; this.dates=dates;
+        this.sql = sql;
+        this.order = order;
+        this.warehouse = warehouse;
+        this.product = product;
+        this.dates = dates;
     }
 }

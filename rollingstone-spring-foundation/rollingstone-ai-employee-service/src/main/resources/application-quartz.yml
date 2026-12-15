@@ -1,0 +1,19 @@
+spring:
+  quartz:
+    scheduler-name: rollingstoneEmployeeScheduler
+    job-store-type: jdbc
+    auto-startup: false
+    overwrite-existing-jobs: false
+    wait-for-jobs-to-complete-on-shutdown: true
+
+    jdbc:
+      initialize-schema: never
+
+    properties:
+      org.quartz.scheduler.instanceId: NON_CLUSTERED
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+      org.quartz.jobStore.tablePrefix: QRTZ_
+      org.quartz.jobStore.isClustered: false
+      org.quartz.jobStore.useProperties: true
+      org.quartz.jobStore.misfireThreshold: 60000
+      org.quartz.threadPool.threadCount: 5
