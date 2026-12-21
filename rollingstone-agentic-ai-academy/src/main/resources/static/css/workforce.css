@@ -1,0 +1,4 @@
+/* Academy 2.0 additions; existing stylesheet remains intact. */
+.av2-lab{background:#f7faff;border:1px solid #c9d8eb;border-radius:12px;padding:1.25rem;margin:1rem 0;color:#132946}
+.av2-lab-note{font-size:.9rem;color:#53677f}.av2-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.av2-fields label{font-weight:600}.av2-fields input{margin-top:.3rem}.av2-result{background:#fff;border-left:4px solid #2463ae;padding:1rem;margin-top:1rem;font-weight:600;line-height:1.7}.av2-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+@media(min-width:1400px){.tc-navbar .navbar-nav{flex-wrap:wrap;row-gap:.15rem}.tc-navbar .navbar-collapse{align-items:center}.tc-navbar .nav-link{font-size:.87rem;padding:.42rem .5rem!important}}

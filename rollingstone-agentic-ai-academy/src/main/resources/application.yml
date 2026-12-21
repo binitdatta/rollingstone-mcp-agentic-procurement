@@ -1,0 +1,9 @@
+server:
+  address: 127.0.0.1
+  port: ${ACADEMY_PORT:8132}
+spring:
+  application:
+    name: rollingstone-agentic-ai-academy
+  thymeleaf:
+    cache: true
+server.error.include-message: never

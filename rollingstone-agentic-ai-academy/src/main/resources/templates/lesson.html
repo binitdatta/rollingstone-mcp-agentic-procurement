@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{layout :: head}"></head><body><nav th:replace="~{layout :: nav}"></nav><header class="tc-page-band"><div class="container-xxl"><div class="tc-eyebrow-light" th:text="${lesson.group}"></div><h1><i class="bi" th:classappend="${lesson.icon}"></i><span th:text="${lesson.title}"></span></h1><p class="tc-page-subtitle" th:text="${lesson.summary}"></p><span class="tc-status" th:text="${lesson.status}"></span></div></header><main class="container-xxl tc-content"><div class="row g-4"><article class="col-lg-9 tc-main-col"><section class="tc-diagram card p-3 mb-4" th:if="${!#lists.isEmpty(lesson.diagram)}" id="diagram"><h2 class="tc-section-title">Architecture / flow</h2>
+<div th:if="${lesson.id == 'architecture/overview'}"
+     class="text-center my-3">
+
+    <a th:href="@{/img/architecture.png}"
+       target="_blank"
+       rel="noopener noreferrer">
+
+        <img th:src="@{/img/architecture.png}"
+             class="img-fluid rounded-3 border shadow-sm w-100"
+             alt="RollingStone MCP Agentic Procurement Architecture">
+
+    </a>
+
+    <div class="mt-3">
+        <a th:href="@{/img/architecture.png}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-outline-primary btn-sm">
+
+            <i class="bi bi-arrows-fullscreen me-2"></i>
+            View Full-Screen Architecture
+
+        </a>
+    </div>
+
+    <p class="small text-muted mt-3">
+        Target architecture — multi-domain Alex orchestration,
+        persistent governance and cost enforcement remain planned.
+    </p>
+
+</div>
+
+
+<div th:if="${lesson.id == 'architecture/lifecycle'}"
+     class="text-center my-3">
+
+    <a th:href="@{/img/arch-flow.png}"
+       target="_blank"
+       rel="noopener noreferrer">
+
+        <img th:src="@{/img/arch-flow.png}"
+             class="img-fluid rounded-3 border shadow-sm w-100"
+             alt="RollingStone End-to-End Architecture Flow">
+
+    </a>
+
+    <div class="mt-3">
+        <a th:href="@{/img/arch-flow.png}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-outline-primary btn-sm">
+
+            <i class="bi bi-arrows-fullscreen me-2"></i>
+            View Full-Screen Architecture Flow
+
+        </a>
+    </div>
+
+</div>
+
+
+<div th:if="${lesson.id == 'business/procurement'}"
+     class="text-center my-3">
+
+    <a th:href="@{/img/arch-flow-1.png}"
+       target="_blank"
+       rel="noopener noreferrer">
+
+        <img th:src="@{/img/arch-flow-1.png}"
+             class="img-fluid rounded-3 border shadow-sm w-100"
+             alt="RollingStone Procurement Lifecycle Architecture">
+
+    </a>
+
+    <div class="mt-3">
+        <a th:href="@{/img/arch-flow-1.png}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-outline-primary btn-sm">
+
+            <i class="bi bi-arrows-fullscreen me-2"></i>
+            View Full-Screen Procurement Lifecycle
+
+        </a>
+    </div>
+
+    <p class="small text-muted mt-3">
+        Conceptual procurement lifecycle. AI-driven transactions
+        and human approval orchestration are planned capabilities.
+    </p>
+
+</div>
+
+
+<div th:if="${lesson.id == 'mcp/fundamentals'}"
+     class="text-center my-3">
+
+    <a th:href="@{/img/arch-flow-2.png}"
+       target="_blank"
+       rel="noopener noreferrer">
+
+        <img th:src="@{/img/arch-flow-2.png}"
+             class="img-fluid rounded-3 border shadow-sm w-100"
+             alt="Model Context Protocol Architecture and Flow">
+
+    </a>
+
+    <div class="mt-3">
+        <a th:href="@{/img/arch-flow-2.png}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-outline-primary btn-sm">
+
+            <i class="bi bi-arrows-fullscreen me-2"></i>
+            View Full-Screen MCP Architecture
+
+        </a>
+    </div>
+
+</div>
+
+
+<div th:if="${lesson.id == 'iam/credentials'}"
+     class="text-center my-3">
+
+    <a th:href="@{/img/arch-flow-3.png}"
+       target="_blank"
+       rel="noopener noreferrer">
+
+        <img th:src="@{/img/arch-flow-3.png}"
+             class="img-fluid rounded-3 border shadow-sm w-100"
+             alt="OAuth2 Client Credentials and Secured MCP Access Architecture">
+
+    </a>
+
+    <div class="mt-3">
+        <a th:href="@{/img/arch-flow-3.png}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-outline-primary btn-sm">
+
+            <i class="bi bi-arrows-fullscreen me-2"></i>
+            View Full-Screen OAuth2 Architecture
+
+        </a>
+    </div>
+
+</div>
+
+
+<div th:if="${lesson.id == 'iam/exchange'}"
+     class="text-center my-3">
+
+    <a th:href="@{/img/arch-flow-4.png}"
+       target="_blank"
+       rel="noopener noreferrer">
+
+        <img th:src="@{/img/arch-flow-4.png}"
+             class="img-fluid rounded-3 border shadow-sm w-100"
+             alt="OAuth2 Standard Token Exchange Architecture">
+
+    </a>
+
+    <div class="mt-3">
+        <a th:href="@{/img/arch-flow-4.png}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-outline-primary btn-sm">
+
+            <i class="bi bi-arrows-fullscreen me-2"></i>
+            View Full-Screen Token Exchange Architecture
+
+        </a>
+    </div>
+
+    <p class="small text-muted mt-3">
+        In the validated RollingStone implementation, the exchanged
+        token preserves the original subject, changes the authorized
+        party to receiving-mcp, targets receiving-api and retains
+        only the receiving.read role.
+    </p>
+
+</div>
+
+
+<div th:if="${lesson.id == 'ai/alex'}"
+     class="text-center my-3">
+
+    <a th:href="@{/img/arch-flow-5.png}"
+       target="_blank"
+       rel="noopener noreferrer">
+
+        <img th:src="@{/img/arch-flow-5.png}"
+             class="img-fluid rounded-3 border shadow-sm w-100"
+             alt="Alex Single-Domain Agentic AI Architecture">
+
+    </a>
+
+    <div class="mt-3">
+        <a th:href="@{/img/arch-flow-5.png}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn btn-outline-primary btn-sm">
+
+            <i class="bi bi-arrows-fullscreen me-2"></i>
+            View Full-Screen Alex Architecture
+
+        </a>
+    </div>
+
+    <p class="small text-muted mt-3">
+        Alex orchestrates the Claude reasoning loop and invokes
+        the Supplier MCP tool. Claude does not directly connect
+        to the MCP server.
+    </p>
+
+</div>
+
+<div th:each="layer,st : ${lesson.diagram}"
+     th:unless="${lesson.id == 'architecture/overview' or lesson.id == 'architecture/lifecycle' or lesson.id == 'business/procurement' or lesson.id == 'mcp/fundamentals' or lesson.id == 'iam/credentials' or lesson.id == 'iam/exchange' or lesson.id == 'ai/alex'}">
+
+
+
+
+
+
+<div class="diagram-layer"><div class="tc-eyebrow" th:text="${layer[0]}"></div><div class="diagram-nodes"><div th:each="node,it : ${layer}" th:if="${it.index > 0}" class="diagram-node" th:text="${node}"></div></div></div><div class="flow-arrow" th:unless="${st.last}"><i class="bi bi-arrow-down"></i></div></div><p class="small text-muted mt-3 mb-0">Conceptual flow; see the lesson text for current versus proposed connections.</p></section><section class="tc-section" th:each="s : ${lesson.sections}" th:id="${s.id}"><h2 class="tc-section-title" th:text="${s.title}"></h2><div th:utext="${s.body}"></div></section><section id="example" class="tc-section" th:if="${!#strings.isEmpty(lesson.code)}"><h2 class="tc-section-title">Example / command</h2><div class="tc-code"><div class="tc-code-head"><span>Example</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code th:text="${lesson.code}"></code></pre></div></section><section id="source" class="tc-section" th:if="${!#lists.isEmpty(sourceFiles)}"><h2 class="tc-section-title">Actual implementation source</h2><p>Snapshots of the delivered code or supplied schema, not live files. Local patches made after delivery may differ.</p><details class="tc-details mb-3" th:each="f : ${sourceFiles}"><summary th:text="${f.name}"></summary><div class="p-3 small text-muted"><span th:text="${f.origin}"></span> · <span th:text="${f.path}"></span></div><div class="tc-code"><div class="tc-code-head"><span th:text="${f.name}"></span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code th:text="${f.text}"></code></pre></div></details></section><nav class="tc-pager" aria-label="Lesson navigation"><a th:if="${previous != null}" th:href="@{'/learn/' + ${previous.id}}" class="btn btn-outline-primary">Previous: <span th:text="${previous.title}"></span></a><a th:if="${next != null}" th:href="@{'/learn/' + ${next.id}}" class="btn btn-primary ms-auto">Next: <span th:text="${next.title}"></span></a></nav></article><aside class="col-lg-3 tc-side-col"><div class="tc-side card p-3"><h2 class="h6">On this page</h2><a th:if="${!#lists.isEmpty(lesson.diagram)}" href="#diagram">Architecture / flow</a><a th:each="s : ${lesson.sections}" th:href="${'#' + s.id}" th:text="${s.title}"></a><a th:if="${!#strings.isEmpty(lesson.code)}" href="#example">Example / command</a><a th:if="${!#lists.isEmpty(sourceFiles)}" href="#source">Actual implementation source</a><hr><a th:href="@{/}">All lessons</a></div></aside></div></main><footer th:replace="~{layout :: footer}"></footer><th:block th:replace="~{layout :: scripts}"></th:block>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+
+    <style>
+        pre {
+            background: #0d1117 !important;
+            border-radius: 8px;
+            padding: 20px !important;
+            overflow-x: auto;
+            max-width: 100%;
+            tab-size: 4;
+        }
+
+        pre code, pre code.hljs {
+            font-family: 'JetBrains Mono', 'SF Mono',
+                         Consolas, monospace !important;
+            font-size: 14px !important;
+            line-height: 1.75 !important;
+            color: #e6edf3;
+            background: transparent !important;
+            white-space: pre !important;
+            padding: 0 !important;
+        }
+
+        pre::-webkit-scrollbar {
+            height: 10px;
+        }
+
+        pre::-webkit-scrollbar-thumb {
+            background: #484f58;
+            border-radius: 5px;
+        }
+
+        pre::-webkit-scrollbar-track {
+            background: #161b22;
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.hljs) {
+                hljs.highlightAll();
+            }
+        });
+    </script>
+    
+</body></html>
