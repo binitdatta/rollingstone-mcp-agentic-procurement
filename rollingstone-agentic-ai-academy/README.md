@@ -29,3 +29,5 @@ TO 'rollingstone_ai_employee_app'@'localhost';
 SHOW GRANTS FOR 'rollingstone_ai_employee_app'@'localhost';
 
 SQL
+
+export ROLLINGSTONE_HOME=/Users/binitdatta/Development/MCP/rollingstone-mcp-agentic-procurement

@@ -6,7 +6,7 @@
 <header class="tc-page-band"><div class="container-xxl"><div class="tc-eyebrow-light">OPERATIONS · CLEAN MAC DEPLOYMENT</div><h1><i class="bi bi-terminal me-2"></i>RollingStone Deployment Runbook</h1><p class="tc-page-subtitle">Enterprise Agentic AI &amp; Autonomous Workforce · Step 117 baseline</p><span class="tc-status">Development POC · Clean-install validation pending</span></div></header>
 <main class="container-xxl tc-content"><div class="row g-4"><article class="col-lg-9 tc-main-col">
 <section class="tc-section"><h2 class="tc-section-title">Deployment scope</h2><p>Reproduce the secured enterprise POC on another Mac without copying secrets, virtual environments or temporary lab databases. Follow the numbered stages in order; stop at any unmet installation gate. All commands are documentation, not executed by this page.</p><div class="diagram-layer"><div class="tc-eyebrow">Dependency order</div><div class="diagram-nodes"><div class="diagram-node">Git &amp; prerequisites</div><div class="diagram-node">MySQL &amp; Keycloak</div><div class="diagram-node">Spring Boot</div><div class="diagram-node">MCP &amp; Alex</div><div class="diagram-node">Consoles &amp; Academies</div></div></div><p class="small text-muted mt-3">Source basis: delivered Step 107–117 packages and earlier deployment runbook. Repository layout and live environment require verification.</p></section>
-<section class="tc-section" id="preflight"><h2 class="tc-section-title">01 · Prerequisites and preflight</h2><p>Assume MySQL 8, Keycloak with Standard Token Exchange, IntelliJ IDEA, PyCharm, JDK 21 and Python 3.12 are installed. Git and Maven must also be available. Start MySQL and Keycloak first. Use a dedicated development instance; never initialize a customer database. Anthropic credentials are optional for deterministic demonstrations.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+<section class="tc-section" id="preflight"><h2 class="tc-section-title">01 · Prerequisites and preflight</h2><p>Assume MySQL 8, Keycloak with Standard Token Exchange, IntelliJ IDEA, PyCharm, JDK 21 and Python 3.12 are installed. Git and Maven must also be available. Start MySQL and Keycloak first. Use a dedicated development instance; never initialize a customer database. Anthropic credentials are optional for deterministic demonstrations.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 java -version
 mvn -version
 python3.12 --version
@@ -14,7 +14,7 @@ mysql --version
 git --version
 mysql -u root -p -e &#x27;SELECT VERSION();&#x27;
 curl -fsS http://localhost:8080/realms/master/.well-known/openid-configuration -o /dev/null</code></pre></div></section>
-<section class="tc-section" id="clone"><h2 class="tc-section-title">02 · Clone and verify the baseline</h2><p>Use an authenticated Git checkout if the repository is private. The remote publication and completeness of Step 117 have not been independently verified. Record the commit hash for reproducibility. The commands below assume a new checkout; set <code>ROLLINGSTONE_HOME</code> in each new terminal.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>mkdir -p &quot;$HOME/Development/OpenSource&quot;
+<section class="tc-section" id="clone"><h2 class="tc-section-title">02 · Clone and verify the baseline</h2><p>Use an authenticated Git checkout if the repository is private. The remote publication and completeness of Step 117 have not been independently verified. Record the commit hash for reproducibility. The commands below assume a new checkout; set <code>ROLLINGSTONE_HOME</code> in each new terminal.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>mkdir -p &quot;$HOME/Development/OpenSource&quot;
 cd &quot;$HOME/Development/OpenSource&quot;
 git clone https://github.com/binitdatta/rollingstone-mcp-agentic-procurement.git
 cd rollingstone-mcp-agentic-procurement
@@ -25,7 +25,7 @@ for f in rollingstone-spring-foundation/pom.xml rollingstone-python-foundation/r
   test -f &quot;$f&quot; || printf &#x27;MISSING: %s\n&#x27; &quot;$f&quot;
 done
 find . -name &#x27;*.sql&#x27; -not -path &#x27;*/target/*&#x27; -not -path &#x27;*/.venv/*&#x27;</code></pre></div></section>
-<section class="tc-section" id="database"><h2 class="tc-section-title">03 · Initialize the six principal MySQL schemas</h2><p>Initialize only empty development schemas, in dependency order. The original SQL filenames are known from delivered artifacts; the <code>database/</code> directory layout must be verified against the checkout. Stop if any file is absent. Review scripts for destructive statements before execution. Do not apply lab transaction fixtures to operational databases.</p><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Schema</th><th>Purpose</th></tr></thead><tbody><tr><td><code>supplier_db</code></td><td>Supplier reference</td></tr><tr><td><code>inventory_db</code></td><td>Inventory and replenishment</td></tr><tr><td><code>procurement_db</code></td><td>Purchases and budgets</td></tr><tr><td><code>receiving_db</code></td><td>Inbound and receipts</td></tr><tr><td><code>ai_governance_db</code></td><td>Audit and telemetry</td></tr><tr><td><code>ai_employee_db</code></td><td>Responsibilities, schedules and runs</td></tr></tbody></table></div><p class="alert alert-warning">Installation gate: create fresh restricted database accounts and grants using reviewed schema-specific scripts. Do not grant global privileges or use root in runtime applications. Consolidated account creation is a remaining portability gap.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>(
+<section class="tc-section" id="database"><h2 class="tc-section-title">03 · Initialize the six principal MySQL schemas</h2><p>Initialize only empty development schemas, in dependency order. The original SQL filenames are known from delivered artifacts; the <code>database/</code> directory layout must be verified against the checkout. Stop if any file is absent. Review scripts for destructive statements before execution. Do not apply lab transaction fixtures to operational databases.</p><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Schema</th><th>Purpose</th></tr></thead><tbody><tr><td><code>supplier_db</code></td><td>Supplier reference</td></tr><tr><td><code>inventory_db</code></td><td>Inventory and replenishment</td></tr><tr><td><code>procurement_db</code></td><td>Purchases and budgets</td></tr><tr><td><code>receiving_db</code></td><td>Inbound and receipts</td></tr><tr><td><code>ai_governance_db</code></td><td>Audit and telemetry</td></tr><tr><td><code>ai_employee_db</code></td><td>Responsibilities, schedules and runs</td></tr></tbody></table></div><p class="alert alert-warning">Installation gate: create fresh restricted database accounts and grants using reviewed schema-specific scripts. Do not grant global privileges or use root in runtime applications. Consolidated account creation is a remaining portability gap.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
 set -e
 cd &quot;$ROLLINGSTONE_HOME&quot;
 for domain in supplier inventory procurement receiving ai_governance; do
@@ -43,10 +43,10 @@ mysql -u root -p &lt; step105-foundation/ai_employee_db.sql
 mysql -u root -p &lt; step105-foundation/ai_employee_seed.sql
 mysql -u root -p &lt; step105-foundation/validate_ai_employee.sql
 )</code></pre></div></section>
-<section class="tc-section" id="iam"><h2 class="tc-section-title">04 · Keycloak realm and security</h2><p>Realm: <code>rollingstone-procurement</code>; issuer: <code>http://localhost:8080/realms/rollingstone-procurement</code>. Review the delivered <code>rollingstone-procurement-realm.json</code> before import. It contains credential fields; never reuse or commit exported secrets. Generate fresh client secrets and human passwords. Import a reviewed sanitized realm into a fresh Keycloak instance, not over an existing realm.</p><p>Alex uses <code>ai-procurement-employee</code> (Client Credentials). The four MCP clients must be authorized for Standard Token Exchange into their corresponding API audiences, preserving Alex's subject and narrowing permissions. Employee management and runtime clients are separate identities. Do not grant approval roles to Alex.</p><p class="alert alert-warning">Installation gate: the complete automated initial realm import, secret rotation and employee IAM provisioning have not been consolidated. Use the repository's actual provisioning scripts and verify their prompts and prerequisites. Never disable token validation to get a demo running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME&quot;
+<section class="tc-section" id="iam"><h2 class="tc-section-title">04 · Keycloak realm and security</h2><p>Realm: <code>rollingstone-procurement</code>; issuer: <code>http://localhost:8080/realms/rollingstone-procurement</code>. Review the delivered <code>rollingstone-procurement-realm.json</code> before import. It contains credential fields; never reuse or commit exported secrets. Generate fresh client secrets and human passwords. Import a reviewed sanitized realm into a fresh Keycloak instance, not over an existing realm.</p><p>Alex uses <code>ai-procurement-employee</code> (Client Credentials). The four MCP clients must be authorized for Standard Token Exchange into their corresponding API audiences, preserving Alex's subject and narrowing permissions. Employee management and runtime clients are separate identities. Do not grant approval roles to Alex.</p><p class="alert alert-warning">Installation gate: the complete automated initial realm import, secret rotation and employee IAM provisioning have not been consolidated. Use the repository's actual provisioning scripts and verify their prompts and prerequisites. Never disable token validation to get a demo running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>cd &quot;$ROLLINGSTONE_HOME&quot;
 find . -name &#x27;*realm*.json&#x27; -o -name &#x27;provision*iam.py&#x27; -o -name &#x27;provision*employee*.py&#x27; -o -name &#x27;provision*runtime*.py&#x27;
 curl -fsS http://localhost:8080/realms/rollingstone-procurement/.well-known/openid-configuration -o /dev/null</code></pre></div></section>
-<section class="tc-section" id="python"><h2 class="tc-section-title">05 · Python foundation and local credentials</h2><p>Create a new virtual environment; do not copy one between Macs. Select its interpreter in PyCharm. Run the existing configuration utility for Alex and use fresh Keycloak secrets for the MCP servers. Review the resulting <code>.env</code> and configuration code; never publish the secrets. Supplier MCP requires its secret in the process environment. For deterministic-only operation, do not require a paid model call.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-python-foundation&quot;
+<section class="tc-section" id="python"><h2 class="tc-section-title">05 · Python foundation and local credentials</h2><p>Create a new virtual environment; do not copy one between Macs. Select its interpreter in PyCharm. Run the existing configuration utility for Alex and use fresh Keycloak secrets for the MCP servers. Review the resulting <code>.env</code> and configuration code; never publish the secrets. Supplier MCP requires its secret in the process environment. For deterministic-only operation, do not require a paid model call.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-python-foundation&quot;
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -55,104 +55,680 @@ python -m pip check
 python configure_alex.py
 chmod 600 .env
 python --version</code></pre></div></section>
-<section class="tc-section" id="java"><h2 class="tc-section-title">06 · Build and start five Spring Boot services</h2><p>Open the Maven reactor in IntelliJ and select JDK 21. Build once. Use a separate terminal for each service. The table lists the actual application configuration defaults; override credentials with fresh restricted values. Keep the operational procurement service read-only.</p><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Module</th><th>Schema</th><th>DB user</th><th>Port</th></tr></thead><tbody><tr><td>supplier-reference-service</td><td>supplier_db</td><td>supplier_app</td><td>8081</td></tr><tr><td>inventory-service</td><td>inventory_db</td><td>inventory_app</td><td>8082</td></tr><tr><td>procurement-service</td><td>procurement_db</td><td>procurement_app</td><td>8083</td></tr><tr><td>receiving-service</td><td>receiving_db</td><td>rollingstone_receiving_app</td><td>8084</td></tr><tr><td>rollingstone-ai-employee-service</td><td>ai_employee_db</td><td>rollingstone_ai_employee_app</td><td>8085</td></tr></tbody></table></div><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+<section class="tc-section" id="java"><h2 class="tc-section-title">06 · Build and start five Spring Boot services</h2><p>Open the Maven reactor in IntelliJ and select JDK 21. Build once. Use a separate terminal for each service. The table lists the actual application configuration defaults; override credentials with fresh restricted values. Keep the operational procurement service read-only.</p><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Module</th><th>Schema</th><th>DB user</th><th>Port</th></tr></thead><tbody><tr><td>supplier-reference-service</td><td>supplier_db</td><td>supplier_app</td><td>8081</td></tr><tr><td>inventory-service</td><td>inventory_db</td><td>inventory_app</td><td>8082</td></tr><tr><td>procurement-service</td><td>procurement_db</td><td>procurement_app</td><td>8083</td></tr><tr><td>receiving-service</td><td>receiving_db</td><td>rollingstone_receiving_app</td><td>8084</td></tr><tr><td>rollingstone-ai-employee-service</td><td>ai_employee_db</td><td>rollingstone_ai_employee_app</td><td>8085</td></tr></tbody></table></div><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 mvn clean verify</code></pre></div></section>
-<section class="tc-section" id="api-8081"><h2 class="tc-section-title">Start supplier-reference-service · 8081</h2><p>Run in a separate terminal after the database and IAM prerequisites are complete. Leave this process running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+<section class="tc-section" id="api-8081"><h2 class="tc-section-title">Start supplier-reference-service · 8081</h2><p>Run in a separate terminal on the dedicated local POC Mac after the database and IAM prerequisites are complete. The command reuses a working saved supplier password. If none is available, it generates a new password and creates or resets only the local supplier_app account; enter the MySQL root password when prompted. Do not run against production or a shared database. It validates the supplier table before starting Java. Leave this process running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+umask 077
+
+if [ -d &quot;${ROLLINGSTONE_HOME:-}/rollingstone-spring-foundation&quot; ] &amp;&amp; [ -n &quot;${ROLLINGSTONE_HOME:-}&quot; ]; then
+    :
+elif [ -d &quot;$HOME/Development/MCP/rollingstone-mcp-agentic-procurement/rollingstone-spring-foundation&quot; ]; then
+    ROLLINGSTONE_HOME=&quot;$HOME/Development/MCP/rollingstone-mcp-agentic-procurement&quot;
+else
+    ROLLINGSTONE_HOME=&quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement&quot;
+fi
+
+cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export PATH=&quot;$JAVA_HOME/bin:$PATH&quot;
 export DB_URL=&#x27;jdbc:mysql://localhost:3306/supplier_db&#x27;
 export DB_USER=&#x27;supplier_app&#x27;
 export KEYCLOAK_ISSUER=&#x27;http://localhost:8080/realms/rollingstone-procurement&#x27;
 export SERVER_PORT=8081
-read -rs &#x27;DB_PASSWORD?Database password: &#x27;
+
+JAR=&#x27;supplier-reference-service/target/supplier-reference-service-0.1.0-SNAPSHOT.jar&#x27;
+test -f &quot;$JAR&quot; || { echo &quot;Supplier JAR missing. Complete Maven build first.&quot;; exit 1; }
+curl -fsS &quot;$KEYCLOAK_ISSUER/.well-known/openid-configuration&quot; &gt;/dev/null
+
+CREDENTIAL_DIR=&quot;$HOME/.rollingstone/credentials&quot;
+CREDENTIAL_FILE=&quot;$CREDENTIAL_DIR/supplier-db.password&quot;
+mkdir -p &quot;$CREDENTIAL_DIR&quot;
+chmod 700 &quot;$CREDENTIAL_DIR&quot;
+MYSQL_CONFIG=&quot;$(mktemp)&quot;
+trap &#x27;rm -f &quot;$MYSQL_CONFIG&quot;&#x27; EXIT
+
+write_mysql_config() {
+    printf &#x27;[client]\nuser=supplier_app\npassword=%s\nhost=localhost\nport=3306\nprotocol=TCP\n&#x27; \
+        &quot;$DB_PASSWORD&quot; &gt; &quot;$MYSQL_CONFIG&quot;
+}
+
+DB_PASSWORD=&#x27;&#x27;
+if [ -s &quot;$CREDENTIAL_FILE&quot; ]; then
+    DB_PASSWORD=&quot;$(cat &quot;$CREDENTIAL_FILE&quot;)&quot;
+fi
+
+if printf &#x27;%s\n&#x27; &quot;$DB_PASSWORD&quot; | grep -Eq &#x27;^[0-9a-f]{48}$&#x27;; then
+    write_mysql_config
+    if ! mysql --defaults-file=&quot;$MYSQL_CONFIG&quot; -e &#x27;SELECT 1;&#x27; &gt;/dev/null 2&gt;&amp;1; then
+        DB_PASSWORD=&#x27;&#x27;
+    fi
+else
+    DB_PASSWORD=&#x27;&#x27;
+fi
+
+if [ -z &quot;$DB_PASSWORD&quot; ]; then
+    echo &quot;========== PROVISION LOCAL SUPPLIER ACCOUNT ==========&quot;
+    echo &quot;This creates or resets supplier_app on this local POC MySQL instance.&quot;
+    DB_PASSWORD=&quot;$(openssl rand -hex 24)&quot;
+    mysql -u root -p &lt;&lt;SQL
+SELECT COUNT(*) AS supplier_count FROM supplier_db.supplier;
+CREATE USER IF NOT EXISTS &#x27;supplier_app&#x27;@&#x27;localhost&#x27;
+    IDENTIFIED BY &#x27;${DB_PASSWORD}&#x27;;
+ALTER USER &#x27;supplier_app&#x27;@&#x27;localhost&#x27;
+    IDENTIFIED BY &#x27;${DB_PASSWORD}&#x27;;
+GRANT SELECT ON supplier_db.supplier TO &#x27;supplier_app&#x27;@&#x27;localhost&#x27;;
+SQL
+    write_mysql_config
+fi
+
+echo &quot;========== VALIDATE SUPPLIER DATABASE ==========&quot;
+mysql --defaults-file=&quot;$MYSQL_CONFIG&quot; supplier_db \
+    -e &#x27;SELECT COUNT(*) AS supplier_count FROM supplier;&#x27;
+
+printf &#x27;%s\n&#x27; &quot;$DB_PASSWORD&quot; &gt; &quot;$CREDENTIAL_FILE&quot;
+chmod 600 &quot;$CREDENTIAL_FILE&quot;
+rm -f &quot;$MYSQL_CONFIG&quot;
 export DB_PASSWORD
-echo
-java -jar supplier-reference-service/target/supplier-reference-service-0.1.0-SNAPSHOT.jar</code></pre></div></section>
-<section class="tc-section" id="api-8082"><h2 class="tc-section-title">Start inventory-service · 8082</h2><p>Run in a separate terminal after the database and IAM prerequisites are complete. Leave this process running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+
+echo &quot;========== START SUPPLIER REST API ON PORT 8081 ==========&quot;
+&quot;$JAVA_HOME/bin/java&quot; -jar &quot;$JAR&quot;
+)</code></pre></div><p>In another terminal, verify <code>curl -fsS http://localhost:8081/actuator/health</code> returns status UP. The generated supplier credential is stored in <code>~/.rollingstone/credentials/supplier-db.password</code> with owner-only permissions.</p></section>
+<section class="tc-section" id="api-8082"><h2 class="tc-section-title">Start inventory-service · 8082</h2><p>Run in a separate terminal on the dedicated local POC Mac after the database and IAM prerequisites are complete. The command reuses a working saved inventory password. If none is available, it generates a new password and creates or resets only the local inventory_app account; enter the MySQL root password when prompted. Do not run against production or a shared database. It validates the inventory product table before starting Java. Leave this process running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+umask 077
+
+if [ -d &quot;${ROLLINGSTONE_HOME:-}/rollingstone-spring-foundation&quot; ] &amp;&amp; [ -n &quot;${ROLLINGSTONE_HOME:-}&quot; ]; then
+    :
+elif [ -d &quot;$HOME/Development/MCP/rollingstone-mcp-agentic-procurement/rollingstone-spring-foundation&quot; ]; then
+    ROLLINGSTONE_HOME=&quot;$HOME/Development/MCP/rollingstone-mcp-agentic-procurement&quot;
+else
+    ROLLINGSTONE_HOME=&quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement&quot;
+fi
+
+cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export PATH=&quot;$JAVA_HOME/bin:$PATH&quot;
 export DB_URL=&#x27;jdbc:mysql://localhost:3306/inventory_db&#x27;
 export DB_USER=&#x27;inventory_app&#x27;
 export KEYCLOAK_ISSUER=&#x27;http://localhost:8080/realms/rollingstone-procurement&#x27;
 export SERVER_PORT=8082
-read -rs &#x27;DB_PASSWORD?Database password: &#x27;
+
+JAR=&#x27;inventory-service/target/inventory-service-0.1.0-SNAPSHOT.jar&#x27;
+test -f &quot;$JAR&quot; || { echo &quot;Inventory JAR missing. Complete Maven build first.&quot;; exit 1; }
+curl -fsS &quot;$KEYCLOAK_ISSUER/.well-known/openid-configuration&quot; &gt;/dev/null
+
+CREDENTIAL_DIR=&quot;$HOME/.rollingstone/credentials&quot;
+CREDENTIAL_FILE=&quot;$CREDENTIAL_DIR/inventory-db.password&quot;
+mkdir -p &quot;$CREDENTIAL_DIR&quot;
+chmod 700 &quot;$CREDENTIAL_DIR&quot;
+MYSQL_CONFIG=&quot;$(mktemp)&quot;
+trap &#x27;rm -f &quot;$MYSQL_CONFIG&quot;&#x27; EXIT
+
+write_mysql_config() {
+    printf &#x27;[client]\nuser=inventory_app\npassword=%s\nhost=localhost\nport=3306\nprotocol=TCP\n&#x27; \
+        &quot;$DB_PASSWORD&quot; &gt; &quot;$MYSQL_CONFIG&quot;
+}
+
+DB_PASSWORD=&#x27;&#x27;
+if [ -s &quot;$CREDENTIAL_FILE&quot; ]; then
+    DB_PASSWORD=&quot;$(cat &quot;$CREDENTIAL_FILE&quot;)&quot;
+fi
+
+if printf &#x27;%s\n&#x27; &quot;$DB_PASSWORD&quot; | grep -Eq &#x27;^[0-9a-f]{48}$&#x27;; then
+    write_mysql_config
+    if ! mysql --defaults-file=&quot;$MYSQL_CONFIG&quot; -e &#x27;SELECT 1;&#x27; &gt;/dev/null 2&gt;&amp;1; then
+        DB_PASSWORD=&#x27;&#x27;
+    fi
+else
+    DB_PASSWORD=&#x27;&#x27;
+fi
+
+if [ -z &quot;$DB_PASSWORD&quot; ]; then
+    echo &quot;========== PROVISION LOCAL INVENTORY ACCOUNT ==========&quot;
+    echo &quot;This creates or resets inventory_app on this local POC MySQL instance.&quot;
+    DB_PASSWORD=&quot;$(openssl rand -hex 24)&quot;
+    mysql -u root -p &lt;&lt;SQL
+SELECT COUNT(*) AS product_count FROM inventory_db.product;
+CREATE USER IF NOT EXISTS &#x27;inventory_app&#x27;@&#x27;localhost&#x27;
+    IDENTIFIED BY &#x27;${DB_PASSWORD}&#x27;;
+ALTER USER &#x27;inventory_app&#x27;@&#x27;localhost&#x27;
+    IDENTIFIED BY &#x27;${DB_PASSWORD}&#x27;;
+GRANT SELECT ON inventory_db.* TO &#x27;inventory_app&#x27;@&#x27;localhost&#x27;;
+SQL
+    write_mysql_config
+fi
+
+echo &quot;========== VALIDATE INVENTORY DATABASE ==========&quot;
+mysql --defaults-file=&quot;$MYSQL_CONFIG&quot; inventory_db \
+    -e &#x27;SELECT COUNT(*) AS product_count FROM product;&#x27;
+
+printf &#x27;%s\n&#x27; &quot;$DB_PASSWORD&quot; &gt; &quot;$CREDENTIAL_FILE&quot;
+chmod 600 &quot;$CREDENTIAL_FILE&quot;
+rm -f &quot;$MYSQL_CONFIG&quot;
 export DB_PASSWORD
-echo
-java -jar inventory-service/target/inventory-service-0.1.0-SNAPSHOT.jar</code></pre></div></section>
-<section class="tc-section" id="api-8083"><h2 class="tc-section-title">Start procurement-service · 8083</h2><p>Run in a separate terminal after the database and IAM prerequisites are complete. Leave this process running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+
+echo &quot;========== START INVENTORY REST API ON PORT 8082 ==========&quot;
+&quot;$JAVA_HOME/bin/java&quot; -jar &quot;$JAR&quot;
+)</code></pre></div><p>In another terminal, verify <code>curl -fsS http://localhost:8082/actuator/health</code> returns status UP. The generated inventory credential is stored in <code>~/.rollingstone/credentials/inventory-db.password</code> with owner-only permissions.</p></section>
+<section class="tc-section" id="api-8083"><h2 class="tc-section-title">Start procurement-service · 8083</h2><p>Run in a separate terminal on the dedicated local POC Mac after the database and IAM prerequisites are complete. The command reuses a working saved procurement password. If none is available, it generates a new password and creates or resets only the local procurement_app account; enter the MySQL root password when prompted. Do not run against production or a shared database. It validates the procurement_db purchase_order table before starting Java. Leave this process running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+umask 077
+
+if [ -d &quot;${ROLLINGSTONE_HOME:-}/rollingstone-spring-foundation&quot; ] &amp;&amp; [ -n &quot;${ROLLINGSTONE_HOME:-}&quot; ]; then
+    :
+elif [ -d &quot;$HOME/Development/MCP/rollingstone-mcp-agentic-procurement/rollingstone-spring-foundation&quot; ]; then
+    ROLLINGSTONE_HOME=&quot;$HOME/Development/MCP/rollingstone-mcp-agentic-procurement&quot;
+else
+    ROLLINGSTONE_HOME=&quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement&quot;
+fi
+
+cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export PATH=&quot;$JAVA_HOME/bin:$PATH&quot;
 export DB_URL=&#x27;jdbc:mysql://localhost:3306/procurement_db&#x27;
 export DB_USER=&#x27;procurement_app&#x27;
 export KEYCLOAK_ISSUER=&#x27;http://localhost:8080/realms/rollingstone-procurement&#x27;
 export SERVER_PORT=8083
-read -rs &#x27;DB_PASSWORD?Database password: &#x27;
+
+JAR=&#x27;procurement-service/target/procurement-service-0.1.0-SNAPSHOT.jar&#x27;
+test -f &quot;$JAR&quot; || { echo &quot;Procurement JAR missing. Complete Maven build first.&quot;; exit 1; }
+curl -fsS &quot;$KEYCLOAK_ISSUER/.well-known/openid-configuration&quot; &gt;/dev/null
+
+CREDENTIAL_DIR=&quot;$HOME/.rollingstone/credentials&quot;
+CREDENTIAL_FILE=&quot;$CREDENTIAL_DIR/procurement-db.password&quot;
+mkdir -p &quot;$CREDENTIAL_DIR&quot;
+chmod 700 &quot;$CREDENTIAL_DIR&quot;
+MYSQL_CONFIG=&quot;$(mktemp)&quot;
+trap &#x27;rm -f &quot;$MYSQL_CONFIG&quot;&#x27; EXIT
+
+write_mysql_config() {
+    printf &#x27;[client]\nuser=procurement_app\npassword=%s\nhost=localhost\nport=3306\nprotocol=TCP\n&#x27; \
+        &quot;$DB_PASSWORD&quot; &gt; &quot;$MYSQL_CONFIG&quot;
+}
+
+DB_PASSWORD=&#x27;&#x27;
+if [ -s &quot;$CREDENTIAL_FILE&quot; ]; then
+    DB_PASSWORD=&quot;$(cat &quot;$CREDENTIAL_FILE&quot;)&quot;
+fi
+
+if printf &#x27;%s\n&#x27; &quot;$DB_PASSWORD&quot; | grep -Eq &#x27;^[0-9a-f]{48}$&#x27;; then
+    write_mysql_config
+    if ! mysql --defaults-file=&quot;$MYSQL_CONFIG&quot; -e &#x27;SELECT 1;&#x27; &gt;/dev/null 2&gt;&amp;1; then
+        DB_PASSWORD=&#x27;&#x27;
+    fi
+else
+    DB_PASSWORD=&#x27;&#x27;
+fi
+
+if [ -z &quot;$DB_PASSWORD&quot; ]; then
+    echo &quot;========== PROVISION LOCAL PROCUREMENT ACCOUNT ==========&quot;
+    echo &quot;This creates or resets procurement_app on this local POC MySQL instance.&quot;
+    DB_PASSWORD=&quot;$(openssl rand -hex 24)&quot;
+    mysql -u root -p &lt;&lt;SQL
+SELECT COUNT(*) AS order_count FROM procurement_db.purchase_order;
+CREATE USER IF NOT EXISTS &#x27;procurement_app&#x27;@&#x27;localhost&#x27;
+    IDENTIFIED BY &#x27;${DB_PASSWORD}&#x27;;
+ALTER USER &#x27;procurement_app&#x27;@&#x27;localhost&#x27;
+    IDENTIFIED BY &#x27;${DB_PASSWORD}&#x27;;
+GRANT SELECT ON procurement_db.* TO &#x27;procurement_app&#x27;@&#x27;localhost&#x27;;
+SQL
+    write_mysql_config
+fi
+
+echo &quot;========== VALIDATE PROCUREMENT DATABASE ==========&quot;
+mysql --defaults-file=&quot;$MYSQL_CONFIG&quot; procurement_db \
+    -e &#x27;SELECT COUNT(*) AS order_count FROM purchase_order;&#x27;
+
+printf &#x27;%s\n&#x27; &quot;$DB_PASSWORD&quot; &gt; &quot;$CREDENTIAL_FILE&quot;
+chmod 600 &quot;$CREDENTIAL_FILE&quot;
+rm -f &quot;$MYSQL_CONFIG&quot;
 export DB_PASSWORD
-echo
-java -jar procurement-service/target/procurement-service-0.1.0-SNAPSHOT.jar</code></pre></div></section>
-<section class="tc-section" id="api-8084"><h2 class="tc-section-title">Start receiving-service · 8084</h2><p>Run in a separate terminal after the database and IAM prerequisites are complete. Leave this process running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+
+echo &quot;========== START PROCUREMENT REST API ON PORT 8083 ==========&quot;
+&quot;$JAVA_HOME/bin/java&quot; -jar &quot;$JAR&quot;
+)</code></pre></div><p>In another terminal, verify <code>curl -fsS http://localhost:8083/actuator/health</code> returns status UP. The generated procurement credential is stored in <code>~/.rollingstone/credentials/procurement-db.password</code> with owner-only permissions.</p></section>
+<section class="tc-section" id="api-8084"><h2 class="tc-section-title">Start receiving-service · 8084</h2><p>Run in a separate terminal on the dedicated local POC Mac after the database and IAM prerequisites are complete. The command reuses a working saved receiving password. If none is available, it generates a new password and creates or resets only the local rollingstone_receiving_app account; enter the MySQL root password when prompted. Do not run against production or a shared database. It validates the receiving_db inbound_shipment table before starting Java. Leave this process running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+umask 077
+
+if [ -d &quot;${ROLLINGSTONE_HOME:-}/rollingstone-spring-foundation&quot; ] &amp;&amp; [ -n &quot;${ROLLINGSTONE_HOME:-}&quot; ]; then
+    :
+elif [ -d &quot;$HOME/Development/MCP/rollingstone-mcp-agentic-procurement/rollingstone-spring-foundation&quot; ]; then
+    ROLLINGSTONE_HOME=&quot;$HOME/Development/MCP/rollingstone-mcp-agentic-procurement&quot;
+else
+    ROLLINGSTONE_HOME=&quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement&quot;
+fi
+
+cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export PATH=&quot;$JAVA_HOME/bin:$PATH&quot;
 export DB_URL=&#x27;jdbc:mysql://localhost:3306/receiving_db&#x27;
 export DB_USER=&#x27;rollingstone_receiving_app&#x27;
 export KEYCLOAK_ISSUER=&#x27;http://localhost:8080/realms/rollingstone-procurement&#x27;
 export SERVER_PORT=8084
-read -rs &#x27;DB_PASSWORD?Database password: &#x27;
+
+JAR=&#x27;receiving-service/target/receiving-service-0.1.0-SNAPSHOT.jar&#x27;
+test -f &quot;$JAR&quot; || { echo &quot;Receiving JAR missing. Complete Maven build first.&quot;; exit 1; }
+curl -fsS &quot;$KEYCLOAK_ISSUER/.well-known/openid-configuration&quot; &gt;/dev/null
+
+CREDENTIAL_DIR=&quot;$HOME/.rollingstone/credentials&quot;
+CREDENTIAL_FILE=&quot;$CREDENTIAL_DIR/receiving-db.password&quot;
+mkdir -p &quot;$CREDENTIAL_DIR&quot;
+chmod 700 &quot;$CREDENTIAL_DIR&quot;
+MYSQL_CONFIG=&quot;$(mktemp)&quot;
+trap &#x27;rm -f &quot;$MYSQL_CONFIG&quot;&#x27; EXIT
+
+write_mysql_config() {
+    printf &#x27;[client]\nuser=rollingstone_receiving_app\npassword=%s\nhost=localhost\nport=3306\nprotocol=TCP\n&#x27; \
+        &quot;$DB_PASSWORD&quot; &gt; &quot;$MYSQL_CONFIG&quot;
+}
+
+DB_PASSWORD=&#x27;&#x27;
+if [ -s &quot;$CREDENTIAL_FILE&quot; ]; then
+    DB_PASSWORD=&quot;$(cat &quot;$CREDENTIAL_FILE&quot;)&quot;
+fi
+
+if printf &#x27;%s\n&#x27; &quot;$DB_PASSWORD&quot; | grep -Eq &#x27;^[0-9a-f]{48}$&#x27;; then
+    write_mysql_config
+    if ! mysql --defaults-file=&quot;$MYSQL_CONFIG&quot; -e &#x27;SELECT 1;&#x27; &gt;/dev/null 2&gt;&amp;1; then
+        DB_PASSWORD=&#x27;&#x27;
+    fi
+else
+    DB_PASSWORD=&#x27;&#x27;
+fi
+
+if [ -z &quot;$DB_PASSWORD&quot; ]; then
+    echo &quot;========== PROVISION LOCAL RECEIVING ACCOUNT ==========&quot;
+    echo &quot;This creates or resets rollingstone_receiving_app on this local POC MySQL instance.&quot;
+    DB_PASSWORD=&quot;$(openssl rand -hex 24)&quot;
+    mysql -u root -p &lt;&lt;SQL
+SELECT COUNT(*) AS shipment_count FROM receiving_db.inbound_shipment;
+CREATE USER IF NOT EXISTS &#x27;rollingstone_receiving_app&#x27;@&#x27;localhost&#x27;
+    IDENTIFIED BY &#x27;${DB_PASSWORD}&#x27;;
+ALTER USER &#x27;rollingstone_receiving_app&#x27;@&#x27;localhost&#x27;
+    IDENTIFIED BY &#x27;${DB_PASSWORD}&#x27;;
+GRANT SELECT ON receiving_db.* TO &#x27;rollingstone_receiving_app&#x27;@&#x27;localhost&#x27;;
+SQL
+    write_mysql_config
+fi
+
+echo &quot;========== VALIDATE RECEIVING DATABASE ==========&quot;
+mysql --defaults-file=&quot;$MYSQL_CONFIG&quot; receiving_db \
+    -e &#x27;SELECT COUNT(*) AS shipment_count FROM inbound_shipment;&#x27;
+
+printf &#x27;%s\n&#x27; &quot;$DB_PASSWORD&quot; &gt; &quot;$CREDENTIAL_FILE&quot;
+chmod 600 &quot;$CREDENTIAL_FILE&quot;
+rm -f &quot;$MYSQL_CONFIG&quot;
 export DB_PASSWORD
-echo
-java -jar receiving-service/target/receiving-service-0.1.0-SNAPSHOT.jar</code></pre></div></section>
-<section class="tc-section" id="api-8085"><h2 class="tc-section-title">Start rollingstone-ai-employee-service · 8085</h2><p>Run in a separate terminal after the database and IAM prerequisites are complete. This starts the employee API without explicitly enabling the Quartz profile; scheduled execution is configured later.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+
+echo &quot;========== START RECEIVING REST API ON PORT 8084 ==========&quot;
+&quot;$JAVA_HOME/bin/java&quot; -jar &quot;$JAR&quot;
+)</code></pre></div><p>In another terminal, verify <code>curl -fsS http://localhost:8084/actuator/health</code> returns status UP. The generated receiving credential is stored in <code>~/.rollingstone/credentials/receiving-db.password</code> with owner-only permissions.</p></section>
+<section class="tc-section" id="api-8085"><h2 class="tc-section-title">Start rollingstone-ai-employee-service · 8085</h2><p>Run in a separate terminal on the dedicated local POC Mac after the database and IAM prerequisites are complete. The command reuses a working saved employee password. If none is available, it generates a new password and creates or resets only the local rollingstone_ai_employee_app account; enter the MySQL root password when prompted. Do not run against production or a shared database. It validates the ai_employee_db ai_employee table before starting Java. Leave this process running. This starts the employee API without explicitly enabling the Quartz profile; scheduled execution is configured later.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+umask 077
+
+if [ -d &quot;${ROLLINGSTONE_HOME:-}/rollingstone-spring-foundation&quot; ] &amp;&amp; [ -n &quot;${ROLLINGSTONE_HOME:-}&quot; ]; then
+    :
+elif [ -d &quot;$HOME/Development/MCP/rollingstone-mcp-agentic-procurement/rollingstone-spring-foundation&quot; ]; then
+    ROLLINGSTONE_HOME=&quot;$HOME/Development/MCP/rollingstone-mcp-agentic-procurement&quot;
+else
+    ROLLINGSTONE_HOME=&quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement&quot;
+fi
+
+cd &quot;$ROLLINGSTONE_HOME/rollingstone-spring-foundation&quot;
+
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
-export DB_URL=&#x27;jdbc:mysql://localhost:3306/ai_employee_db&#x27;
+export PATH=&quot;$JAVA_HOME/bin:$PATH&quot;
+export DB_URL=&#x27;jdbc:mysql://localhost:3306/ai_employee_db?connectionTimeZone=UTC&amp;forceConnectionTimeZoneToSession=true&#x27;
 export DB_USER=&#x27;rollingstone_ai_employee_app&#x27;
 export KEYCLOAK_ISSUER=&#x27;http://localhost:8080/realms/rollingstone-procurement&#x27;
 export SERVER_PORT=8085
-read -rs &#x27;DB_PASSWORD?Database password: &#x27;
+
+JAR=&#x27;rollingstone-ai-employee-service/target/rollingstone-ai-employee-service-0.1.0-SNAPSHOT.jar&#x27;
+test -f &quot;$JAR&quot; || { echo &quot;Employee JAR missing. Complete Maven build first.&quot;; exit 1; }
+curl -fsS &quot;$KEYCLOAK_ISSUER/.well-known/openid-configuration&quot; &gt;/dev/null
+
+CREDENTIAL_DIR=&quot;$HOME/.rollingstone/credentials&quot;
+CREDENTIAL_FILE=&quot;$CREDENTIAL_DIR/employee-db.password&quot;
+mkdir -p &quot;$CREDENTIAL_DIR&quot;
+chmod 700 &quot;$CREDENTIAL_DIR&quot;
+MYSQL_CONFIG=&quot;$(mktemp)&quot;
+trap &#x27;rm -f &quot;$MYSQL_CONFIG&quot;&#x27; EXIT
+
+write_mysql_config() {
+    printf &#x27;[client]\nuser=rollingstone_ai_employee_app\npassword=%s\nhost=localhost\nport=3306\nprotocol=TCP\n&#x27; \
+        &quot;$DB_PASSWORD&quot; &gt; &quot;$MYSQL_CONFIG&quot;
+}
+
+DB_PASSWORD=&#x27;&#x27;
+if [ -s &quot;$CREDENTIAL_FILE&quot; ]; then
+    DB_PASSWORD=&quot;$(cat &quot;$CREDENTIAL_FILE&quot;)&quot;
+fi
+
+if printf &#x27;%s\n&#x27; &quot;$DB_PASSWORD&quot; | grep -Eq &#x27;^[0-9a-f]{48}$&#x27;; then
+    write_mysql_config
+    if ! mysql --defaults-file=&quot;$MYSQL_CONFIG&quot; -e &#x27;SELECT 1;&#x27; &gt;/dev/null 2&gt;&amp;1; then
+        DB_PASSWORD=&#x27;&#x27;
+    fi
+else
+    DB_PASSWORD=&#x27;&#x27;
+fi
+
+if [ -z &quot;$DB_PASSWORD&quot; ]; then
+    echo &quot;========== PROVISION LOCAL EMPLOYEE ACCOUNT ==========&quot;
+    echo &quot;This creates or resets rollingstone_ai_employee_app on this local POC MySQL instance.&quot;
+    DB_PASSWORD=&quot;$(openssl rand -hex 24)&quot;
+    mysql -u root -p &lt;&lt;SQL
+SELECT COUNT(*) AS employee_count FROM ai_employee_db.ai_employee;
+CREATE USER IF NOT EXISTS &#x27;rollingstone_ai_employee_app&#x27;@&#x27;localhost&#x27;
+    IDENTIFIED BY &#x27;${DB_PASSWORD}&#x27;;
+ALTER USER &#x27;rollingstone_ai_employee_app&#x27;@&#x27;localhost&#x27;
+    IDENTIFIED BY &#x27;${DB_PASSWORD}&#x27;;
+GRANT SELECT ON ai_employee_db.* TO &#x27;rollingstone_ai_employee_app&#x27;@&#x27;localhost&#x27;;
+SQL
+    write_mysql_config
+fi
+
+echo &quot;========== VALIDATE EMPLOYEE DATABASE ==========&quot;
+mysql --defaults-file=&quot;$MYSQL_CONFIG&quot; ai_employee_db \
+    -e &#x27;SELECT COUNT(*) AS employee_count FROM ai_employee;&#x27;
+
+printf &#x27;%s\n&#x27; &quot;$DB_PASSWORD&quot; &gt; &quot;$CREDENTIAL_FILE&quot;
+chmod 600 &quot;$CREDENTIAL_FILE&quot;
+rm -f &quot;$MYSQL_CONFIG&quot;
 export DB_PASSWORD
-echo
-java -jar rollingstone-ai-employee-service/target/rollingstone-ai-employee-service-0.1.0-SNAPSHOT.jar</code></pre></div></section>
-<section class="tc-section" id="mcp"><h2 class="tc-section-title">07 · Provision and start the four MCP servers</h2><p>Run IAM validation after the domain APIs are available. Each provisioning utility configures and validates its own domain. Confirm fresh MCP credentials are available to each process before starting it. The 39 operational tools are read-only; the three additional transaction tools are isolated.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-python-foundation&quot;
-source .venv/bin/activate
-python provision_inventory_iam.py
-python provision_procurement_iam.py
-python provision_receiving_iam.py</code></pre></div></section>
-<section class="tc-section" id="mcp-start"><h2 class="tc-section-title">Start MCP processes</h2><p>Load only a trusted locally generated environment file; do not source arbitrary downloaded configuration. If it is not shell-compatible, export required values explicitly. The following uses separate background processes; retain their PIDs and inspect logs. For a fresh terminal, set ROLLINGSTONE_HOME again.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-python-foundation&quot;
-source .venv/bin/activate
-mkdir -p &quot;$HOME/.rollingstone/logs&quot;
-for domain in supplier inventory procurement receiving; do
-  nohup python -m &quot;rollingstone_mcp.${domain}_mcp_server&quot; &gt; &quot;$HOME/.rollingstone/logs/${domain}-mcp.log&quot; 2&gt;&amp;1 &amp;
-  echo &quot;$domain MCP PID: $!&quot;
+
+echo &quot;========== START EMPLOYEE REST API ON PORT 8085 ==========&quot;
+&quot;$JAVA_HOME/bin/java&quot; -jar &quot;$JAR&quot;
+)</code></pre></div><p>In another terminal, verify <code>curl -fsS http://localhost:8085/actuator/health</code> returns status UP. The generated employee credential is stored in <code>~/.rollingstone/credentials/employee-db.password</code> with owner-only permissions.</p></section>
+<section class="tc-section" id="mcp"><h2 class="tc-section-title">07 · MCP IAM provisioning (only if not already completed)</h2><p>If Keycloak IAM has already been provisioned and validated, skip this optional block. Otherwise run the three existing provisioning utilities in PyCharm. They use the AI client secret already saved in <code>.env</code> and each asks for your Keycloak administrator credentials. Do not repeat Java startup, realm import or database setup. These utilities do not start servers.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+cd &quot;${ROLLINGSTONE_HOME:-$HOME/Development/MCP/rollingstone-mcp-agentic-procurement}/rollingstone-python-foundation&quot; ||
+    cd &quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement/rollingstone-python-foundation&quot;
+
+.venv/bin/python provision_inventory_iam.py
+.venv/bin/python provision_procurement_iam.py
+.venv/bin/python provision_receiving_iam.py
+)</code></pre></div></section>
+<section class="tc-section" id="mcp-start"><h2 class="tc-section-title">Start MCP processes</h2><p>Use your current PyCharm terminal. Existing Java and Keycloak services must remain running. This starts all four existing read-only MCP programs, using the local <code>.env</code> credentials. If the Supplier MCP secret is absent, copy it from Keycloak → rollingstone-procurement → Clients → supplier-mcp → Credentials. Only that secret is requested; no administrator or MySQL password is needed to launch. It checks listener readiness before running the three delivered validators. The processes run in the background, and their PIDs and private log paths are shown. If any startup fails, inspect the logs and stop only the process IDs printed by this run before retrying.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+umask 077
+cd &quot;${ROLLINGSTONE_HOME:-$HOME/Development/MCP/rollingstone-mcp-agentic-procurement}/rollingstone-python-foundation&quot; ||
+    cd &quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement/rollingstone-python-foundation&quot;
+
+PYTHON=&quot;$PWD/.venv/bin/python&quot;
+test -x &quot;$PYTHON&quot; || { echo &quot;Missing .venv/bin/python&quot;; exit 1; }
+test -f .env || { echo &quot;Missing .env&quot;; exit 1; }
+
+for name in AI SUPPLIER_MCP INVENTORY_MCP PROCUREMENT_MCP RECEIVING_MCP; do
+    key=&quot;ROLLINGSTONE_${name}_CLIENT_SECRET&quot;
+    value=&quot;$(&quot;$PYTHON&quot; -m dotenv get &quot;$key&quot; 2&gt;/dev/null || true)&quot;
+    if [ -z &quot;$value&quot; ] &amp;&amp; [ &quot;$name&quot; = SUPPLIER_MCP ]; then
+        value=&quot;${ROLLINGSTONE_SUPPLIER_MCP_CLIENT_SECRET:-}&quot;
+    fi
+    if [ -z &quot;$value&quot; ] &amp;&amp; [ &quot;$name&quot; = SUPPLIER_MCP ]; then
+        printf &#x27;supplier-mcp client secret from Keycloak Credentials tab: &#x27;
+        IFS= read -r -s value &lt; /dev/tty
+        printf &#x27;\n&#x27;
+    fi
+    test -n &quot;$value&quot; || { echo &quot;Missing $key in .env&quot;; exit 1; }
+    export &quot;$key=$value&quot;
 done
-python validate_inventory_mcp.py
-python validate_procurement_mcp.py
-python validate_receiving_mcp.py</code></pre></div></section>
-<section class="tc-section" id="interactive"><h2 class="tc-section-title">08 · Interactive Alex and governance dashboard</h2><p>Interactive Alex uses Claude and may incur API charges. The governance dashboard displays audit evidence. Check configuration and governance DB permissions before startup. Ask Alex to analyze Atlanta inventory shortages, open purchase orders, receiving discrepancies and supplier data.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-python-foundation&quot;
-source .venv/bin/activate
-mkdir -p &quot;$HOME/.rollingstone/logs&quot;
-nohup python alex_multi_web.py &gt; &quot;$HOME/.rollingstone/logs/alex-web.log&quot; 2&gt;&amp;1 &amp;
-nohup python governance_dashboard.py &gt; &quot;$HOME/.rollingstone/logs/governance-dashboard.log&quot; 2&gt;&amp;1 &amp;</code></pre></div></section>
-<section class="tc-section" id="replenishment"><h2 class="tc-section-title">09 · Deterministic acceptance — no LLM calls</h2><p>Previous live result: available 40, target 420, gross 380, optimistic 342, conservative 356 units. Eleven MCP calls across four domains, zero LLM calls. These values are historical observations, not fixed assertions for a different seed date. No purchase is authorized by this assessment.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-python-foundation&quot;
-source .venv/bin/activate
-python -m unittest -q test_replenishment_engine
-python -u alex_replenishment.py --warehouse DC-ATL --sku SKU-10003 --currency USD</code></pre></div></section>
-<section class="tc-section" id="console"><h2 class="tc-section-title">10 · Simple and advanced consoles</h2><p>One launcher starts both interfaces with a shared isolated purchasing backend. Supply administrator credentials only at the launcher prompts. Open the printed URL. Run Alex now — sandbox; approve the pending request as two distinct demo approvers. First approval leaves quorum 1/2; second completes quorum. The advanced interface remains available for technical evidence.</p><table class="table table-sm"><thead><tr><th>Scenario</th><th>Expected outcome</th></tr></thead><tbody><tr><td>$600 / 60 units</td><td>Autonomous issuance</td></tr><tr><td>$800 / 80 units</td><td>Two independent manager approvals, then issuance</td></tr><tr><td>$100 / 10 units</td><td>Blocked sourcing</td></tr><tr><td>Final budget</td><td>$1,600 available · $1,400 committed · $0 reserved</td></tr></tbody></table><p>These are synthetic sandbox outcomes, not supplier orders. Stop the launcher with Ctrl+C to allow cleanup.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-python-foundation&quot;
-source .venv/bin/activate
-python -m unittest -q test_simple_employee_console test_employee_console test_replenishment_engine
-python -u run_simple_console.py</code></pre></div></section>
-<section class="tc-section" id="quartz"><h2 class="tc-section-title">11 · Quartz and autonomous execution</h2><p>Before enabling scheduling, install the official MySQL Quartz schema matching the actual Maven dependency, narrowly scoped QRTZ and execution-state grants, employee management/runtime IAM clients and local credential files. Review Step 107 activation SQL and enable only the authorized read-only shortage monitor. The original API must be stopped before restarting on the same port with the Quartz profile. Retain its DB credentials and issuer configuration.</p><p class="alert alert-warning">The full clean-install Quartz bootstrap remains a portability gate. Do not assume the following acceptance runner replaces these prerequisites. The 24-hour soak and final observer deployment are not established by the earlier records.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-python-foundation&quot;
-source .venv/bin/activate
-python -m unittest -q test_integrated_pilot test_runtime_budget test_replenishment_engine test_procurement_write_tools test_autonomous_purchasing test_employee_console
-python -u run_integrated_pilot.py</code></pre></div></section>
-<section class="tc-section" id="observer"><h2 class="tc-section-title">Optional supervised observer</h2><p>Proceed only after <code>PASS: STEP 116 INTEGRATED QUARTZ PILOT ACCEPTANCE</code>. The observer is read-only, not live purchasing. It depends on the Mac and underlying services remaining available. On a fresh Mac use install without replacement; an existing deployment should be inspected before replacing it.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-python-foundation&quot;
-source .venv/bin/activate
-python -u deploy_governed_observer.py install
-python deploy_governed_observer.py status</code></pre></div></section>
-<section class="tc-section" id="academy-8131"><h2 class="tc-section-title">12 · rollingstone-mcp-academy · 8131</h2><p>Run in an independent terminal. Keep the other Academy intact. No database or LLM credentials are required.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-mcp-academy&quot;
+unset value
+
+LOGS=&quot;$HOME/.rollingstone/logs&quot;
+mkdir -p &quot;$LOGS&quot;
+for port in 9001 9002 9003 9004; do
+    if lsof -nP -iTCP:&quot;$port&quot; -sTCP:LISTEN &gt;/dev/null 2&gt;&amp;1; then
+        echo &quot;Port $port is already in use; no new servers started.&quot;
+        exit 1
+    fi
+done
+
+for domain in supplier inventory procurement receiving; do
+    nohup &quot;$PYTHON&quot; -m &quot;rollingstone_mcp.${domain}_mcp_server&quot; &gt; &quot;$LOGS/$domain-mcp.log&quot; 2&gt;&amp;1 &amp;
+    echo &quot;$domain MCP PID: $!&quot;
+done
+
+for port in 9001 9002 9003 9004; do
+    ready=0
+    for attempt in $(seq 1 30); do
+        if [ &quot;$(curl -s --max-time 2 -o /dev/null -w &#x27;%{http_code}&#x27; &quot;http://127.0.0.1:$port/mcp&quot; || true)&quot; = 401 ]; then
+            ready=1
+            break
+        fi
+        sleep 1
+    done
+    [ &quot;$ready&quot; = 1 ] || { echo &quot;MCP port $port not ready; inspect $LOGS&quot;; exit 1; }
+    echo &quot;PASS: MCP port $port rejects anonymous access (HTTP 401)&quot;
+done
+
+&quot;$PYTHON&quot; validate_inventory_mcp.py
+&quot;$PYTHON&quot; validate_procurement_mcp.py
+&quot;$PYTHON&quot; validate_receiving_mcp.py
+echo &quot;PASS: all four MCP listeners ready; three domain validators passed&quot;
+)</code></pre></div></section>
+<section class="tc-section" id="interactive"><h2 class="tc-section-title">08 · Interactive Alex and governance dashboard</h2><p>Keep Keycloak, the five Spring Boot services and the four MCP servers running. This step only starts the two existing Python web applications. Interactive Alex requires the existing <code>ANTHROPIC_API_KEY</code> and <code>ROLLINGSTONE_AI_CLIENT_SECRET</code> in the local .env or terminal environment; paid Claude calls occur when you submit a question. The governance dashboard reads local JSONL audit journals from <code>rollingstone-python-foundation/audit</code>, not MySQL. No database permissions or provisioning changes are needed for it. Run this in a PyCharm terminal. Open <a href="http://127.0.0.1:5000/">Alex (5000)</a> and <a href="http://127.0.0.1:5001/">Governance dashboard (5001)</a> after both HTTP checks pass. Ask Alex to analyze Atlanta inventory shortages, open purchase orders, receiving discrepancies and supplier data. If port 5000 is already occupied (including by macOS AirPlay Receiver), inspect the listener; do not indiscriminately kill it. If a startup fails, inspect the indicated private logs and stop only the PIDs printed by this run before retrying. If you have no Anthropic API key, skip Interactive Alex and run the deterministic assessment in Section 09 instead; the dashboard can also be started by itself with <code>.venv/bin/python governance_dashboard.py</code> from the Python project directory.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+umask 077
+
+cd &quot;${ROLLINGSTONE_HOME:-$HOME/Development/MCP/rollingstone-mcp-agentic-procurement}/rollingstone-python-foundation&quot; ||
+    cd &quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement/rollingstone-python-foundation&quot;
+
+PYTHON=&quot;$PWD/.venv/bin/python&quot;
+test -x &quot;$PYTHON&quot; || { echo &quot;Missing .venv/bin/python&quot;; exit 1; }
+
+for key in ANTHROPIC_API_KEY ROLLINGSTONE_AI_CLIENT_SECRET; do
+    value=&quot;$(&quot;$PYTHON&quot; -m dotenv get &quot;$key&quot; 2&gt;/dev/null || true)&quot;
+    if [ -z &quot;$value&quot; ]; then
+        value=&quot;$(printenv &quot;$key&quot; || true)&quot;
+    fi
+    test -n &quot;$value&quot; || { echo &quot;Missing $key in .env or terminal environment&quot;; exit 1; }
+    export &quot;$key=$value&quot;
+done
+unset value
+
+for port in 5000 5001; do
+    if lsof -nP -iTCP:&quot;$port&quot; -sTCP:LISTEN &gt;/dev/null 2&gt;&amp;1; then
+        echo &quot;Port $port already in use. Inspect the existing listener.&quot;
+        exit 1
+    fi
+done
+
+LOGS=&quot;$HOME/.rollingstone/logs&quot;
+mkdir -p &quot;$LOGS&quot;
+
+nohup &quot;$PYTHON&quot; alex_multi_web.py &gt; &quot;$LOGS/alex-web.log&quot; 2&gt;&amp;1 &amp;
+echo &quot;Alex PID: $!&quot;
+nohup &quot;$PYTHON&quot; governance_dashboard.py &gt; &quot;$LOGS/governance-dashboard.log&quot; 2&gt;&amp;1 &amp;
+echo &quot;Governance dashboard PID: $!&quot;
+
+for port in 5000 5001; do
+    ready=0
+    for attempt in $(seq 1 30); do
+        if curl -fsS --max-time 2 &quot;http://127.0.0.1:$port/&quot; &gt;/dev/null 2&gt;&amp;1; then
+            ready=1
+            break
+        fi
+        sleep 1
+    done
+    [ &quot;$ready&quot; = 1 ] || { echo &quot;Port $port not ready; inspect $LOGS&quot;; exit 1; }
+    echo &quot;PASS: http://127.0.0.1:$port/&quot;
+done
+
+echo &quot;Alex: http://127.0.0.1:5000/&quot;
+echo &quot;Governance dashboard: http://127.0.0.1:5001/&quot;
+)</code></pre></div></section>
+<section class="tc-section" id="replenishment"><h2 class="tc-section-title">09 · Deterministic acceptance — no LLM calls</h2><p>Keep the existing Keycloak, Spring Boot and MCP services running. This step uses the AI employee client secret already saved in <code>.env</code> (or the terminal environment); no Anthropic key or LLM call is required. Run the 23 deterministic unit tests, then execute the existing read-only assessment for Atlanta warehouse <code>DC-ATL</code>, SKU <code>SKU-10003</code> and USD. Previous live result: available 40, target 420, gross 380, optimistic net 342, conservative net 356 units; conservative rounded order quantity 360 under the historical order multiple. Eleven MCP calls across four domains were observed previously; today’s dates, stock, inbound shipments and pagination may change the outcome. A successful run displays <code>PASS: LIVE READ-ONLY REPLENISHMENT ASSESSMENT (not purchase authorization)</code> and saves a correlated JSON report under <code>~/.rollingstone/replenishment/</code>. The audit journal is visible in the existing governance dashboard. No approval, purchase, reservation or scheduler change is performed.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+if [ ! -f alex_replenishment.py ]; then
+    cd &quot;${ROLLINGSTONE_HOME:-$HOME/Development/MCP/rollingstone-mcp-agentic-procurement}/rollingstone-python-foundation&quot; ||
+        cd &quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement/rollingstone-python-foundation&quot;
+fi
+
+.venv/bin/python -m unittest -q test_replenishment_engine &amp;&amp;
+    .venv/bin/python -u alex_replenishment.py --warehouse DC-ATL --sku SKU-10003 --currency USD
+)</code></pre></div></section>
+<section class="tc-section" id="console"><h2 class="tc-section-title">10 · Simple and advanced consoles</h2><p>Keep Keycloak, MySQL, the Spring Boot APIs and all four MCP servers running. If an earlier sandbox console launcher is still open, stop only that launcher with Ctrl+C before starting this one. Do not run two temporary provisioning launchers together. The Step 117 launcher builds and starts its own isolated procurement backend and MCP server on temporary ports; no manual Keycloak setup is needed.</p><p>At the launcher prompts, enter your existing MySQL root and Keycloak administrator credentials. Wait for the console URL and local operator password printed in the terminal. Open that URL and sign in with the printed operator password.</p><ol><li>Click <strong>Run Alex now — sandbox</strong> once.</li><li>Open <strong>Approval inbox</strong> and approve the $800 request as demo Approver 1. The request remains pending with quorum 1/2.</li><li>Select Approver 2, click <strong>Switch approver</strong>, then approve the same request. The second vote completes quorum and issues the synthetic purchase order. No separate demo approver passwords are required in the simple interface.</li><li>Return to the Alex workspace to check the budget. <strong>Advanced console</strong> opens the original technical interface backed by the same sandbox.</li></ol><table class="table table-sm"><thead><tr><th>Scenario</th><th>Expected outcome</th></tr></thead><tbody><tr><td>$600 / 60 units</td><td>Autonomous issuance</td></tr><tr><td>$800 / 80 units</td><td>Two distinct demo manager approvals, then issuance</td></tr><tr><td>$100 / 10 units</td><td>Blocked sourcing; no additional commitment</td></tr><tr><td>Final budget</td><td>$1,600 available · $1,400 committed · $0 reserved</td></tr></tbody></table><p>These are synthetic sandbox outcomes, not supplier orders. Demo identity switching is not production human SSO. Stop the console launcher with Ctrl+C to export evidence and clean up temporary resources before proceeding to Section 11. The original operational services remain running.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+if [ ! -f run_simple_console.py ]; then
+    cd &quot;${ROLLINGSTONE_HOME:-$HOME/Development/MCP/rollingstone-mcp-agentic-procurement}/rollingstone-python-foundation&quot; ||
+        cd &quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement/rollingstone-python-foundation&quot;
+fi
+export JAVA_HOME=&quot;$(/usr/libexec/java_home -v 21)&quot;
+export PATH=&quot;$JAVA_HOME/bin:$PATH&quot;
+
+.venv/bin/python -m unittest -q test_simple_employee_console \
+    test_employee_console test_replenishment_engine &amp;&amp;
+    .venv/bin/python -u run_simple_console.py
+)</code></pre></div></section>
+<section class="tc-section" id="quartz"><h2 class="tc-section-title">11 · Quartz and autonomous execution</h2><p>Close the temporary Section 10 sandbox launcher with Ctrl+C and allow cleanup to finish. Keep your existing MySQL, Keycloak, Spring Boot APIs and MCP servers running. This automated Step 116 pilot provisions its own temporary MySQL schemas, Keycloak identities and private Java services on separate ports. It extracts the matching JDBC Quartz schema from the built dependency and initializes the isolated scheduler automatically. Do not restart the original employee API or apply Quartz migrations to operational databases to run this pilot.</p><p>Enter your existing MySQL root and Keycloak administrator credentials when prompted. The pilot waits for real scheduled occurrences at 60-second intervals, exercises isolated purchasing and live read-only assessments, and restarts only its private scheduler. Heartbeats while waiting for triggers are normal; allow the test to complete. No browser approval is needed for this automated acceptance harness.</p><p>Expected final synthetic balances: $1,600 available, $1,400 committed, $0 reserved; two internally issued test orders, zero live purchases or external supplier transmissions. Wait for <code>PASS: STEP 116 INTEGRATED QUARTZ PILOT ACCEPTANCE</code> and successful cleanup.</p><p class="alert alert-warning">This is a bounded pilot, not a 24-hour validation. To perform an actual additional 24-hour read-only soak, use <code>--soak-hours 24</code> on the final launcher command instead of the default run. Keep the Mac awake and dependencies reachable. Only a completed soak prints <code>PASS: MEASURED 24-HOUR READ-ONLY SOAK</code>.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+if [ ! -f run_integrated_pilot.py ]; then
+    cd &quot;${ROLLINGSTONE_HOME:-$HOME/Development/MCP/rollingstone-mcp-agentic-procurement}/rollingstone-python-foundation&quot; ||
+        cd &quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement/rollingstone-python-foundation&quot;
+fi
+export JAVA_HOME=&quot;$(/usr/libexec/java_home -v 21)&quot;
+export PATH=&quot;$JAVA_HOME/bin:$PATH&quot;
+
+.venv/bin/python -m unittest -q test_integrated_pilot \
+    test_runtime_budget test_replenishment_engine \
+    test_procurement_write_tools test_autonomous_purchasing \
+    test_employee_console &amp;&amp;
+    .venv/bin/python -u run_integrated_pilot.py
+)</code></pre></div></section>
+<section class="tc-section" id="observer"><h2 class="tc-section-title">Optional supervised observer</h2><p>Optional: proceed only after <code>PASS: STEP 116 INTEGRATED QUARTZ PILOT ACCEPTANCE</code>. This persistent macOS launchd observer is read-only; it is not a live purchasing deployment. Unlike the isolated pilot, it requires the original operational employee service on port 8085 already running with the Quartz profile and its Step 107 MySQL Quartz tables, restricted execution-state grants and runtime IAM configuration in place.</p><p>Verify that <code>~/.rollingstone/ai-employee-runtime.json</code> exists, Alex's <code>.env</code> contains <code>ROLLINGSTONE_AI_CLIENT_SECRET</code>, and exactly one configured responsibility is enabled for AI-EMP-001: <code>SHORTAGE_MONITOR</code> in <code>OBSERVE</code> mode. If you started the original employee service without Quartz in Section 06, skip this optional deployment until its Step 107 operational scheduler prerequisites are configured. The isolated pilot does not configure the original service for you.</p><p>On a fresh installation run the following command. It prompts for the MySQL root password, provisions its own governance ledger and verifies a real scheduled observation. Do not use <code>--replace-existing</code> unless you have confirmed an old verified Alex worker is running and intentionally want to replace it. Wait for <code>PASS: GOVERNED OPERATIONAL OBSERVER DEPLOYED</code>. It then prints status. The observer survives terminal closure during the logged-in macOS session, but does not operate while the Mac sleeps or dependencies are unavailable.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>(
+set -e
+if [ ! -f deploy_governed_observer.py ]; then
+    cd &quot;${ROLLINGSTONE_HOME:-$HOME/Development/MCP/rollingstone-mcp-agentic-procurement}/rollingstone-python-foundation&quot; ||
+        cd &quot;$HOME/Development/OpenSource/rollingstone-mcp-agentic-procurement/rollingstone-python-foundation&quot;
+fi
+.venv/bin/python -u deploy_governed_observer.py install &amp;&amp;
+    .venv/bin/python deploy_governed_observer.py status
+)</code></pre></div></section>
+<section class="tc-section" id="academy-8131"><h2 class="tc-section-title">12 · rollingstone-mcp-academy · 8131</h2><p>Run in an independent terminal. Keep the other Academy intact. No database or LLM credentials are required.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-mcp-academy&quot;
 mvn clean verify
 mvn spring-boot:run -Dspring-boot.run.arguments=&quot;--server.port=8131&quot;</code></pre></div></section>
-<section class="tc-section" id="academy-8132"><h2 class="tc-section-title">12 · rollingstone-agentic-ai-academy · 8132</h2><p>Run in an independent terminal. Keep the other Academy intact. No database or LLM credentials are required.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-agentic-ai-academy&quot;
+<section class="tc-section" id="academy-8132"><h2 class="tc-section-title">12 · rollingstone-agentic-ai-academy · 8132</h2><p>Run in an independent terminal. Keep the other Academy intact. No database or LLM credentials are required.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>cd &quot;$ROLLINGSTONE_HOME/rollingstone-agentic-ai-academy&quot;
 mvn clean verify
 mvn spring-boot:run -Dspring-boot.run.arguments=&quot;--server.port=8132&quot;</code></pre></div></section>
-<section class="tc-section" id="operations"><h2 class="tc-section-title">13 · Application inventory and troubleshooting</h2><p>Inspect listeners and logs before restarting anything. A listening socket is not proof of authorization or functional health. Use secured API validation and business acceptance tests. Do not kill all Java or Python processes indiscriminately.</p><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Component</th><th>Endpoint / port</th></tr></thead><tbody><tr><td>MySQL</td><td>3306</td></tr><tr><td>Keycloak</td><td>8080</td></tr><tr><td>Business APIs</td><td>8081–8084</td></tr><tr><td>Employee / Quartz API</td><td>8085</td></tr><tr><td>MCP servers</td><td>9001–9004</td></tr><tr><td>Interactive Alex</td><td><a href="http://localhost:5000">5000</a></td></tr><tr><td>Governance dashboard</td><td><a href="http://localhost:5001">5001</a></td></tr><tr><td>Simple + advanced console</td><td>Launcher-printed URL</td></tr><tr><td>MCP Academy</td><td><a href="http://localhost:8131">8131</a></td></tr><tr><td>Agentic AI Academy</td><td><a href="http://localhost:8132">8132</a></td></tr></tbody></table></div><p>For shutdown, suspend or stop the observer first, then stop the console gracefully, interactive applications, MCP servers and Java processes you own. Leave shared MySQL and Keycloak running unless explicitly shutting down the entire environment. For 401/403 errors, verify issuer, audience, expiry, roles and token exchange permissions. For connection errors inspect the matching process log.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre><code>lsof -nP -iTCP -sTCP:LISTEN | grep -E &#x27;:(3306|808[0-5]|900[1-4]|500[01]|813[12])([[:space:]]|$)&#x27;
+<section class="tc-section" id="operations"><h2 class="tc-section-title">13 · Application inventory and troubleshooting</h2><p>Inspect listeners and logs before restarting anything. A listening socket is not proof of authorization or functional health. Use secured API validation and business acceptance tests. Do not kill all Java or Python processes indiscriminately.</p><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Component</th><th>Endpoint / port</th></tr></thead><tbody><tr><td>MySQL</td><td>3306</td></tr><tr><td>Keycloak</td><td>8080</td></tr><tr><td>Business APIs</td><td>8081–8084</td></tr><tr><td>Employee / Quartz API</td><td>8085</td></tr><tr><td>MCP servers</td><td>9001–9004</td></tr><tr><td>Interactive Alex</td><td><a href="http://localhost:5000">5000</a></td></tr><tr><td>Governance dashboard</td><td><a href="http://localhost:5001">5001</a></td></tr><tr><td>Simple + advanced console</td><td>Launcher-printed URL</td></tr><tr><td>MCP Academy</td><td><a href="http://localhost:8131">8131</a></td></tr><tr><td>Agentic AI Academy</td><td><a href="http://localhost:8132">8132</a></td></tr></tbody></table></div><p>For shutdown, suspend or stop the observer first, then stop the console gracefully, interactive applications, MCP servers and Java processes you own. Leave shared MySQL and Keycloak running unless explicitly shutting down the entire environment. For 401/403 errors, verify issuer, audience, expiry, roles and token exchange permissions. For connection errors inspect the matching process log.</p><div class="tc-code"><div class="tc-code-head"><span>Terminal · macOS</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div><pre th:inline="none"><code>lsof -nP -iTCP -sTCP:LISTEN | grep -E &#x27;:(3306|808[0-5]|900[1-4]|500[01]|813[12])([[:space:]]|$)&#x27;
 ls -l &quot;$HOME/.rollingstone/logs&quot;</code></pre></div></section>
-<section class="tc-section" id="acceptance"><h2 class="tc-section-title">14 · Acceptance checklist and portability gates</h2><p>Record the commit, tool counts, test results, logs and evidence directories. Check only after actual validation. This checklist is local to the page and resets when reloaded.</p><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check0"><label class="form-check-label" for="check0">Commit recorded and complete baseline present</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check1"><label class="form-check-label" for="check1">Six schemas initialized and restricted grants verified</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check2"><label class="form-check-label" for="check2">Fresh Keycloak credentials and token exchange verified</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check3"><label class="form-check-label" for="check3">Five Java APIs and four MCP servers validated</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check4"><label class="form-check-label" for="check4">39 operational read-only tools</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check5"><label class="form-check-label" for="check5">Interactive Alex and governance dashboard</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check6"><label class="form-check-label" for="check6">Deterministic replenishment with zero LLM calls</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check7"><label class="form-check-label" for="check7">Both console views and all three sandbox outcomes</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check8"><label class="form-check-label" for="check8">Two independent human approvals and final budget</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check9"><label class="form-check-label" for="check9">Integrated Quartz pilot accepted (if enabled)</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check10"><label class="form-check-label" for="check10">Observer status checked (if deployed)</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check11"><label class="form-check-label" for="check11">Both Academies available</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check12"><label class="form-check-label" for="check12">No secret files committed</label></div><hr><h3 class="h5">Outstanding clean-install engineering</h3><p>Sanitized realm export, repeatable database account creation, consolidated IAM provisioning, complete environment generation, Quartz bootstrap, managed startup/shutdown and verified remote repository publication. A clean-Mac acceptance run is still needed. This is an operational teaching runbook, not a certified one-command installer.</p></section></article><aside class="col-lg-3 tc-side-col"><div class="tc-side card p-3"><h2 class="h6">On this page</h2><a href="#preflight">01 · Prerequisites and preflight</a><a href="#clone">02 · Clone and verify the baseline</a><a href="#database">03 · Initialize the six principal MySQL schemas</a><a href="#iam">04 · Keycloak realm and security</a><a href="#python">05 · Python foundation and local credentials</a><a href="#java">06 · Build and start five Spring Boot services</a><a href="#mcp">07 · Provision and start the four MCP servers</a><a href="#mcp-start">Start MCP processes</a><a href="#interactive">08 · Interactive Alex and governance dashboard</a><a href="#replenishment">09 · Deterministic acceptance — no LLM calls</a><a href="#console">10 · Simple and advanced consoles</a><a href="#quartz">11 · Quartz and autonomous execution</a><a href="#observer">Optional supervised observer</a><a href="#academy-8131">12 · rollingstone-mcp-academy · 8131</a><a href="#academy-8132">12 · rollingstone-agentic-ai-academy · 8132</a><a href="#operations">13 · Application inventory and troubleshooting</a><a href="#acceptance">14 · Acceptance checklist and portability gates</a><hr><a th:href="@{/}">All lessons</a></div></aside></div></main>
+<section class="tc-section" id="acceptance"><h2 class="tc-section-title">14 · Acceptance checklist and portability gates</h2><p>Record the commit, tool counts, test results, logs and evidence directories. Check only after actual validation. This checklist is local to the page and resets when reloaded.</p><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check0"><label class="form-check-label" for="check0">Commit recorded and complete baseline present</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check1"><label class="form-check-label" for="check1">Six schemas initialized and restricted grants verified</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check2"><label class="form-check-label" for="check2">Fresh Keycloak credentials and token exchange verified</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check3"><label class="form-check-label" for="check3">Five Java APIs and four MCP servers validated</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check4"><label class="form-check-label" for="check4">39 operational read-only tools</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check5"><label class="form-check-label" for="check5">Interactive Alex and governance dashboard</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check6"><label class="form-check-label" for="check6">Deterministic replenishment with zero LLM calls</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check7"><label class="form-check-label" for="check7">Both console views and all three sandbox outcomes</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check8"><label class="form-check-label" for="check8">Two independent human approvals and final budget</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check9"><label class="form-check-label" for="check9">Integrated Quartz pilot accepted (if enabled)</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check10"><label class="form-check-label" for="check10">Observer status checked (if deployed)</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check11"><label class="form-check-label" for="check11">Both Academies available</label></div><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="check12"><label class="form-check-label" for="check12">No secret files committed</label></div><hr><h3 class="h5">Outstanding clean-install engineering</h3><p>Sanitized realm export, repeatable database account creation, consolidated IAM provisioning, complete environment generation, Quartz bootstrap, managed startup/shutdown and verified remote repository publication. A clean-Mac acceptance run is still needed. This is an operational teaching runbook, not a certified one-command installer.</p></section></article><aside class="col-lg-3 tc-side-col"><div class="tc-side card p-3"><h2 class="h6">On this page</h2><a href="#preflight">01 · Prerequisites and preflight</a><a href="#clone">02 · Clone and verify the baseline</a><a href="#database">03 · Initialize the six principal MySQL schemas</a><a href="#iam">04 · Keycloak realm and security</a><a href="#python">05 · Python foundation and local credentials</a><a href="#java">06 · Build and start five Spring Boot services</a><a href="#mcp">07 · MCP IAM provisioning (optional)</a><a href="#mcp-start">Start MCP processes</a><a href="#interactive">08 · Interactive Alex and governance dashboard</a><a href="#replenishment">09 · Deterministic acceptance — no LLM calls</a><a href="#console">10 · Simple and advanced consoles</a><a href="#quartz">11 · Quartz and autonomous execution</a><a href="#observer">Optional supervised observer</a><a href="#academy-8131">12 · rollingstone-mcp-academy · 8131</a><a href="#academy-8132">12 · rollingstone-agentic-ai-academy · 8132</a><a href="#operations">13 · Application inventory and troubleshooting</a><a href="#acceptance">14 · Acceptance checklist and portability gates</a><hr><a th:href="@{/}">All lessons</a></div></aside></div></main>
 <footer th:replace="~{layout :: footer}"></footer>
 <th:block th:replace="~{layout :: scripts}"></th:block>
+
+<script id="runbook-copy-payload" type="text/plain" th:inline="none">
+RS_COPY_preflight_1 ZXhwb3J0IEpBVkFfSE9NRT0kKC91c3IvbGliZXhlYy9qYXZhX2hvbWUgLXYgMjEpCmphdmEgLXZlcnNpb24KbXZuIC12ZXJzaW9uCnB5dGhvbjMuMTIgLS12ZXJzaW9uCm15c3FsIC0tdmVyc2lvbgpnaXQgLS12ZXJzaW9uCm15c3FsIC11IHJvb3QgLXAgLWUgJ1NFTEVDVCBWRVJTSU9OKCk7JwpjdXJsIC1mc1MgaHR0cDovL2xvY2FsaG9zdDo4MDgwL3JlYWxtcy9tYXN0ZXIvLndlbGwta25vd24vb3BlbmlkLWNvbmZpZ3VyYXRpb24gLW8gL2Rldi9udWxs 8b44af94ebe70a614e42642455ff90b753ce73abaf5623a5b108cdec33b28362
+RS_COPY_clone_1 bWtkaXIgLXAgIiRIT01FL0RldmVsb3BtZW50L09wZW5Tb3VyY2UiCmNkICIkSE9NRS9EZXZlbG9wbWVudC9PcGVuU291cmNlIgpnaXQgY2xvbmUgaHR0cHM6Ly9naXRodWIuY29tL2Jpbml0ZGF0dGEvcm9sbGluZ3N0b25lLW1jcC1hZ2VudGljLXByb2N1cmVtZW50LmdpdApjZCByb2xsaW5nc3RvbmUtbWNwLWFnZW50aWMtcHJvY3VyZW1lbnQKZXhwb3J0IFJPTExJTkdTVE9ORV9IT01FPSIkUFdEIgpnaXQgcmV2LXBhcnNlIEhFQUQKZ2l0IHN0YXR1cyAtLXNob3J0CmZvciBmIGluIHJvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbi9wb20ueG1sIHJvbGxpbmdzdG9uZS1weXRob24tZm91bmRhdGlvbi9yZXF1aXJlbWVudHMudHh0IHJvbGxpbmdzdG9uZS1weXRob24tZm91bmRhdGlvbi9ydW5fc2ltcGxlX2NvbnNvbGUucHkgcm9sbGluZ3N0b25lLXB5dGhvbi1mb3VuZGF0aW9uL3J1bl9pbnRlZ3JhdGVkX3BpbG90LnB5IHJvbGxpbmdzdG9uZS1tY3AtYWNhZGVteS9wb20ueG1sIHJvbGxpbmdzdG9uZS1hZ2VudGljLWFpLWFjYWRlbXkvcG9tLnhtbDsgZG8KICB0ZXN0IC1mICIkZiIgfHwgcHJpbnRmICdNSVNTSU5HOiAlc1xuJyAiJGYiCmRvbmUKZmluZCAuIC1uYW1lICcqLnNxbCcgLW5vdCAtcGF0aCAnKi90YXJnZXQvKicgLW5vdCAtcGF0aCAnKi8udmVudi8qJw== 04e50aa8030ce79e5807a7c645875f4f3e291d49352c7d5d562b45f2b2e3807d
+RS_COPY_database_1 KApzZXQgLWUKY2QgIiRST0xMSU5HU1RPTkVfSE9NRSIKZm9yIGRvbWFpbiBpbiBzdXBwbGllciBpbnZlbnRvcnkgcHJvY3VyZW1lbnQgcmVjZWl2aW5nIGFpX2dvdmVybmFuY2U7IGRvCiAgdGVzdCAtZiAiZGF0YWJhc2UvJHtkb21haW59X2RiLnNxbCIKICB0ZXN0IC1mICJkYXRhYmFzZS8ke2RvbWFpbn1fc2VlZF9kYXRhLnNxbCIKZG9uZQpmb3IgZiBpbiBhaV9lbXBsb3llZV9kYi5zcWwgYWlfZW1wbG95ZWVfc2VlZC5zcWwgdmFsaWRhdGVfYWlfZW1wbG95ZWUuc3FsOyBkbwogIHRlc3QgLWYgInN0ZXAxMDUtZm91bmRhdGlvbi8kZiIKZG9uZQpmb3IgZG9tYWluIGluIHN1cHBsaWVyIGludmVudG9yeSBwcm9jdXJlbWVudCByZWNlaXZpbmcgYWlfZ292ZXJuYW5jZTsgZG8KICBteXNxbCAtdSByb290IC1wIDwgImRhdGFiYXNlLyR7ZG9tYWlufV9kYi5zcWwiCiAgbXlzcWwgLXUgcm9vdCAtcCA8ICJkYXRhYmFzZS8ke2RvbWFpbn1fc2VlZF9kYXRhLnNxbCIKZG9uZQpteXNxbCAtdSByb290IC1wIDwgc3RlcDEwNS1mb3VuZGF0aW9uL2FpX2VtcGxveWVlX2RiLnNxbApteXNxbCAtdSByb290IC1wIDwgc3RlcDEwNS1mb3VuZGF0aW9uL2FpX2VtcGxveWVlX3NlZWQuc3FsCm15c3FsIC11IHJvb3QgLXAgPCBzdGVwMTA1LWZvdW5kYXRpb24vdmFsaWRhdGVfYWlfZW1wbG95ZWUuc3FsCik= 53074f0f0b84ada359142868203ff9207154b30753987b91a145636ba6fb0400
+RS_COPY_iam_1 Y2QgIiRST0xMSU5HU1RPTkVfSE9NRSIKZmluZCAuIC1uYW1lICcqcmVhbG0qLmpzb24nIC1vIC1uYW1lICdwcm92aXNpb24qaWFtLnB5JyAtbyAtbmFtZSAncHJvdmlzaW9uKmVtcGxveWVlKi5weScgLW8gLW5hbWUgJ3Byb3Zpc2lvbipydW50aW1lKi5weScKY3VybCAtZnNTIGh0dHA6Ly9sb2NhbGhvc3Q6ODA4MC9yZWFsbXMvcm9sbGluZ3N0b25lLXByb2N1cmVtZW50Ly53ZWxsLWtub3duL29wZW5pZC1jb25maWd1cmF0aW9uIC1vIC9kZXYvbnVsbA== fc719e8d0b6d6e0fe5ea52fbf73041b3fed6bf30889209e6a3ec57cef35728c1
+RS_COPY_python_1 Y2QgIiRST0xMSU5HU1RPTkVfSE9NRS9yb2xsaW5nc3RvbmUtcHl0aG9uLWZvdW5kYXRpb24iCnB5dGhvbjMuMTIgLW0gdmVudiAudmVudgpzb3VyY2UgLnZlbnYvYmluL2FjdGl2YXRlCnB5dGhvbiAtbSBwaXAgaW5zdGFsbCAtLXVwZ3JhZGUgcGlwCnB5dGhvbiAtbSBwaXAgaW5zdGFsbCAtciByZXF1aXJlbWVudHMudHh0CnB5dGhvbiAtbSBwaXAgY2hlY2sKcHl0aG9uIGNvbmZpZ3VyZV9hbGV4LnB5CmNobW9kIDYwMCAuZW52CnB5dGhvbiAtLXZlcnNpb24= ff2c53bb3a1f91c27bf47575e71ea28fd61ced0265cf4973ae35e54dde35ecda
+RS_COPY_java_1 Y2QgIiRST0xMSU5HU1RPTkVfSE9NRS9yb2xsaW5nc3RvbmUtc3ByaW5nLWZvdW5kYXRpb24iCmV4cG9ydCBKQVZBX0hPTUU9JCgvdXNyL2xpYmV4ZWMvamF2YV9ob21lIC12IDIxKQptdm4gY2xlYW4gdmVyaWZ5 c316ed1b022700bdfa2bbc143d7d42f0f8d9c2604e793f4b143ea7c27f9ee25b
+RS_COPY_api-8081_1 KApzZXQgLWUKdW1hc2sgMDc3CgppZiBbIC1kICIke1JPTExJTkdTVE9ORV9IT01FOi19L3JvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbiIgXSAmJiBbIC1uICIke1JPTExJTkdTVE9ORV9IT01FOi19IiBdOyB0aGVuCiAgICA6CmVsaWYgWyAtZCAiJEhPTUUvRGV2ZWxvcG1lbnQvTUNQL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudC9yb2xsaW5nc3RvbmUtc3ByaW5nLWZvdW5kYXRpb24iIF07IHRoZW4KICAgIFJPTExJTkdTVE9ORV9IT01FPSIkSE9NRS9EZXZlbG9wbWVudC9NQ1Avcm9sbGluZ3N0b25lLW1jcC1hZ2VudGljLXByb2N1cmVtZW50IgplbHNlCiAgICBST0xMSU5HU1RPTkVfSE9NRT0iJEhPTUUvRGV2ZWxvcG1lbnQvT3BlblNvdXJjZS9yb2xsaW5nc3RvbmUtbWNwLWFnZW50aWMtcHJvY3VyZW1lbnQiCmZpCgpjZCAiJFJPTExJTkdTVE9ORV9IT01FL3JvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbiIKCmV4cG9ydCBKQVZBX0hPTUU9JCgvdXNyL2xpYmV4ZWMvamF2YV9ob21lIC12IDIxKQpleHBvcnQgUEFUSD0iJEpBVkFfSE9NRS9iaW46JFBBVEgiCmV4cG9ydCBEQl9VUkw9J2pkYmM6bXlzcWw6Ly9sb2NhbGhvc3Q6MzMwNi9zdXBwbGllcl9kYicKZXhwb3J0IERCX1VTRVI9J3N1cHBsaWVyX2FwcCcKZXhwb3J0IEtFWUNMT0FLX0lTU1VFUj0naHR0cDovL2xvY2FsaG9zdDo4MDgwL3JlYWxtcy9yb2xsaW5nc3RvbmUtcHJvY3VyZW1lbnQnCmV4cG9ydCBTRVJWRVJfUE9SVD04MDgxCgpKQVI9J3N1cHBsaWVyLXJlZmVyZW5jZS1zZXJ2aWNlL3RhcmdldC9zdXBwbGllci1yZWZlcmVuY2Utc2VydmljZS0wLjEuMC1TTkFQU0hPVC5qYXInCnRlc3QgLWYgIiRKQVIiIHx8IHsgZWNobyAiU3VwcGxpZXIgSkFSIG1pc3NpbmcuIENvbXBsZXRlIE1hdmVuIGJ1aWxkIGZpcnN0LiI7IGV4aXQgMTsgfQpjdXJsIC1mc1MgIiRLRVlDTE9BS19JU1NVRVIvLndlbGwta25vd24vb3BlbmlkLWNvbmZpZ3VyYXRpb24iID4vZGV2L251bGwKCkNSRURFTlRJQUxfRElSPSIkSE9NRS8ucm9sbGluZ3N0b25lL2NyZWRlbnRpYWxzIgpDUkVERU5USUFMX0ZJTEU9IiRDUkVERU5USUFMX0RJUi9zdXBwbGllci1kYi5wYXNzd29yZCIKbWtkaXIgLXAgIiRDUkVERU5USUFMX0RJUiIKY2htb2QgNzAwICIkQ1JFREVOVElBTF9ESVIiCk1ZU1FMX0NPTkZJRz0iJChta3RlbXApIgp0cmFwICdybSAtZiAiJE1ZU1FMX0NPTkZJRyInIEVYSVQKCndyaXRlX215c3FsX2NvbmZpZygpIHsKICAgIHByaW50ZiAnW2NsaWVudF1cbnVzZXI9c3VwcGxpZXJfYXBwXG5wYXNzd29yZD0lc1xuaG9zdD1sb2NhbGhvc3RcbnBvcnQ9MzMwNlxucHJvdG9jb2w9VENQXG4nIFwKICAgICAgICAiJERCX1BBU1NXT1JEIiA+ICIkTVlTUUxfQ09ORklHIgp9CgpEQl9QQVNTV09SRD0nJwppZiBbIC1zICIkQ1JFREVOVElBTF9GSUxFIiBdOyB0aGVuCiAgICBEQl9QQVNTV09SRD0iJChjYXQgIiRDUkVERU5USUFMX0ZJTEUiKSIKZmkKCmlmIHByaW50ZiAnJXNcbicgIiREQl9QQVNTV09SRCIgfCBncmVwIC1FcSAnXlswLTlhLWZdezQ4fSQnOyB0aGVuCiAgICB3cml0ZV9teXNxbF9jb25maWcKICAgIGlmICEgbXlzcWwgLS1kZWZhdWx0cy1maWxlPSIkTVlTUUxfQ09ORklHIiAtZSAnU0VMRUNUIDE7JyA+L2Rldi9udWxsIDI+JjE7IHRoZW4KICAgICAgICBEQl9QQVNTV09SRD0nJwogICAgZmkKZWxzZQogICAgREJfUEFTU1dPUkQ9JycKZmkKCmlmIFsgLXogIiREQl9QQVNTV09SRCIgXTsgdGhlbgogICAgZWNobyAiPT09PT09PT09PSBQUk9WSVNJT04gTE9DQUwgU1VQUExJRVIgQUNDT1VOVCA9PT09PT09PT09IgogICAgZWNobyAiVGhpcyBjcmVhdGVzIG9yIHJlc2V0cyBzdXBwbGllcl9hcHAgb24gdGhpcyBsb2NhbCBQT0MgTXlTUUwgaW5zdGFuY2UuIgogICAgREJfUEFTU1dPUkQ9IiQob3BlbnNzbCByYW5kIC1oZXggMjQpIgogICAgbXlzcWwgLXUgcm9vdCAtcCA8PFNRTApTRUxFQ1QgQ09VTlQoKikgQVMgc3VwcGxpZXJfY291bnQgRlJPTSBzdXBwbGllcl9kYi5zdXBwbGllcjsKQ1JFQVRFIFVTRVIgSUYgTk9UIEVYSVNUUyAnc3VwcGxpZXJfYXBwJ0AnbG9jYWxob3N0JwogICAgSURFTlRJRklFRCBCWSAnJHtEQl9QQVNTV09SRH0nOwpBTFRFUiBVU0VSICdzdXBwbGllcl9hcHAnQCdsb2NhbGhvc3QnCiAgICBJREVOVElGSUVEIEJZICcke0RCX1BBU1NXT1JEfSc7CkdSQU5UIFNFTEVDVCBPTiBzdXBwbGllcl9kYi5zdXBwbGllciBUTyAnc3VwcGxpZXJfYXBwJ0AnbG9jYWxob3N0JzsKU1FMCiAgICB3cml0ZV9teXNxbF9jb25maWcKZmkKCmVjaG8gIj09PT09PT09PT0gVkFMSURBVEUgU1VQUExJRVIgREFUQUJBU0UgPT09PT09PT09PSIKbXlzcWwgLS1kZWZhdWx0cy1maWxlPSIkTVlTUUxfQ09ORklHIiBzdXBwbGllcl9kYiBcCiAgICAtZSAnU0VMRUNUIENPVU5UKCopIEFTIHN1cHBsaWVyX2NvdW50IEZST00gc3VwcGxpZXI7JwoKcHJpbnRmICclc1xuJyAiJERCX1BBU1NXT1JEIiA+ICIkQ1JFREVOVElBTF9GSUxFIgpjaG1vZCA2MDAgIiRDUkVERU5USUFMX0ZJTEUiCnJtIC1mICIkTVlTUUxfQ09ORklHIgpleHBvcnQgREJfUEFTU1dPUkQKCmVjaG8gIj09PT09PT09PT0gU1RBUlQgU1VQUExJRVIgUkVTVCBBUEkgT04gUE9SVCA4MDgxID09PT09PT09PT0iCiIkSkFWQV9IT01FL2Jpbi9qYXZhIiAtamFyICIkSkFSIgop 7a05ce50517b0bb5d4c24cd07b1b358c6c5b4280bd5276506a1dbc15f91675e5
+RS_COPY_api-8082_1 KApzZXQgLWUKdW1hc2sgMDc3CgppZiBbIC1kICIke1JPTExJTkdTVE9ORV9IT01FOi19L3JvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbiIgXSAmJiBbIC1uICIke1JPTExJTkdTVE9ORV9IT01FOi19IiBdOyB0aGVuCiAgICA6CmVsaWYgWyAtZCAiJEhPTUUvRGV2ZWxvcG1lbnQvTUNQL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudC9yb2xsaW5nc3RvbmUtc3ByaW5nLWZvdW5kYXRpb24iIF07IHRoZW4KICAgIFJPTExJTkdTVE9ORV9IT01FPSIkSE9NRS9EZXZlbG9wbWVudC9NQ1Avcm9sbGluZ3N0b25lLW1jcC1hZ2VudGljLXByb2N1cmVtZW50IgplbHNlCiAgICBST0xMSU5HU1RPTkVfSE9NRT0iJEhPTUUvRGV2ZWxvcG1lbnQvT3BlblNvdXJjZS9yb2xsaW5nc3RvbmUtbWNwLWFnZW50aWMtcHJvY3VyZW1lbnQiCmZpCgpjZCAiJFJPTExJTkdTVE9ORV9IT01FL3JvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbiIKCmV4cG9ydCBKQVZBX0hPTUU9JCgvdXNyL2xpYmV4ZWMvamF2YV9ob21lIC12IDIxKQpleHBvcnQgUEFUSD0iJEpBVkFfSE9NRS9iaW46JFBBVEgiCmV4cG9ydCBEQl9VUkw9J2pkYmM6bXlzcWw6Ly9sb2NhbGhvc3Q6MzMwNi9pbnZlbnRvcnlfZGInCmV4cG9ydCBEQl9VU0VSPSdpbnZlbnRvcnlfYXBwJwpleHBvcnQgS0VZQ0xPQUtfSVNTVUVSPSdodHRwOi8vbG9jYWxob3N0OjgwODAvcmVhbG1zL3JvbGxpbmdzdG9uZS1wcm9jdXJlbWVudCcKZXhwb3J0IFNFUlZFUl9QT1JUPTgwODIKCkpBUj0naW52ZW50b3J5LXNlcnZpY2UvdGFyZ2V0L2ludmVudG9yeS1zZXJ2aWNlLTAuMS4wLVNOQVBTSE9ULmphcicKdGVzdCAtZiAiJEpBUiIgfHwgeyBlY2hvICJJbnZlbnRvcnkgSkFSIG1pc3NpbmcuIENvbXBsZXRlIE1hdmVuIGJ1aWxkIGZpcnN0LiI7IGV4aXQgMTsgfQpjdXJsIC1mc1MgIiRLRVlDTE9BS19JU1NVRVIvLndlbGwta25vd24vb3BlbmlkLWNvbmZpZ3VyYXRpb24iID4vZGV2L251bGwKCkNSRURFTlRJQUxfRElSPSIkSE9NRS8ucm9sbGluZ3N0b25lL2NyZWRlbnRpYWxzIgpDUkVERU5USUFMX0ZJTEU9IiRDUkVERU5USUFMX0RJUi9pbnZlbnRvcnktZGIucGFzc3dvcmQiCm1rZGlyIC1wICIkQ1JFREVOVElBTF9ESVIiCmNobW9kIDcwMCAiJENSRURFTlRJQUxfRElSIgpNWVNRTF9DT05GSUc9IiQobWt0ZW1wKSIKdHJhcCAncm0gLWYgIiRNWVNRTF9DT05GSUciJyBFWElUCgp3cml0ZV9teXNxbF9jb25maWcoKSB7CiAgICBwcmludGYgJ1tjbGllbnRdXG51c2VyPWludmVudG9yeV9hcHBcbnBhc3N3b3JkPSVzXG5ob3N0PWxvY2FsaG9zdFxucG9ydD0zMzA2XG5wcm90b2NvbD1UQ1BcbicgXAogICAgICAgICIkREJfUEFTU1dPUkQiID4gIiRNWVNRTF9DT05GSUciCn0KCkRCX1BBU1NXT1JEPScnCmlmIFsgLXMgIiRDUkVERU5USUFMX0ZJTEUiIF07IHRoZW4KICAgIERCX1BBU1NXT1JEPSIkKGNhdCAiJENSRURFTlRJQUxfRklMRSIpIgpmaQoKaWYgcHJpbnRmICclc1xuJyAiJERCX1BBU1NXT1JEIiB8IGdyZXAgLUVxICdeWzAtOWEtZl17NDh9JCc7IHRoZW4KICAgIHdyaXRlX215c3FsX2NvbmZpZwogICAgaWYgISBteXNxbCAtLWRlZmF1bHRzLWZpbGU9IiRNWVNRTF9DT05GSUciIC1lICdTRUxFQ1QgMTsnID4vZGV2L251bGwgMj4mMTsgdGhlbgogICAgICAgIERCX1BBU1NXT1JEPScnCiAgICBmaQplbHNlCiAgICBEQl9QQVNTV09SRD0nJwpmaQoKaWYgWyAteiAiJERCX1BBU1NXT1JEIiBdOyB0aGVuCiAgICBlY2hvICI9PT09PT09PT09IFBST1ZJU0lPTiBMT0NBTCBJTlZFTlRPUlkgQUNDT1VOVCA9PT09PT09PT09IgogICAgZWNobyAiVGhpcyBjcmVhdGVzIG9yIHJlc2V0cyBpbnZlbnRvcnlfYXBwIG9uIHRoaXMgbG9jYWwgUE9DIE15U1FMIGluc3RhbmNlLiIKICAgIERCX1BBU1NXT1JEPSIkKG9wZW5zc2wgcmFuZCAtaGV4IDI0KSIKICAgIG15c3FsIC11IHJvb3QgLXAgPDxTUUwKU0VMRUNUIENPVU5UKCopIEFTIHByb2R1Y3RfY291bnQgRlJPTSBpbnZlbnRvcnlfZGIucHJvZHVjdDsKQ1JFQVRFIFVTRVIgSUYgTk9UIEVYSVNUUyAnaW52ZW50b3J5X2FwcCdAJ2xvY2FsaG9zdCcKICAgIElERU5USUZJRUQgQlkgJyR7REJfUEFTU1dPUkR9JzsKQUxURVIgVVNFUiAnaW52ZW50b3J5X2FwcCdAJ2xvY2FsaG9zdCcKICAgIElERU5USUZJRUQgQlkgJyR7REJfUEFTU1dPUkR9JzsKR1JBTlQgU0VMRUNUIE9OIGludmVudG9yeV9kYi4qIFRPICdpbnZlbnRvcnlfYXBwJ0AnbG9jYWxob3N0JzsKU1FMCiAgICB3cml0ZV9teXNxbF9jb25maWcKZmkKCmVjaG8gIj09PT09PT09PT0gVkFMSURBVEUgSU5WRU5UT1JZIERBVEFCQVNFID09PT09PT09PT0iCm15c3FsIC0tZGVmYXVsdHMtZmlsZT0iJE1ZU1FMX0NPTkZJRyIgaW52ZW50b3J5X2RiIFwKICAgIC1lICdTRUxFQ1QgQ09VTlQoKikgQVMgcHJvZHVjdF9jb3VudCBGUk9NIHByb2R1Y3Q7JwoKcHJpbnRmICclc1xuJyAiJERCX1BBU1NXT1JEIiA+ICIkQ1JFREVOVElBTF9GSUxFIgpjaG1vZCA2MDAgIiRDUkVERU5USUFMX0ZJTEUiCnJtIC1mICIkTVlTUUxfQ09ORklHIgpleHBvcnQgREJfUEFTU1dPUkQKCmVjaG8gIj09PT09PT09PT0gU1RBUlQgSU5WRU5UT1JZIFJFU1QgQVBJIE9OIFBPUlQgODA4MiA9PT09PT09PT09IgoiJEpBVkFfSE9NRS9iaW4vamF2YSIgLWphciAiJEpBUiIKKQ== 4ce3b91492c49997a29d65db9f46ba55d1c023f788a8562f3431996a4b737e6d
+RS_COPY_api-8083_1 KApzZXQgLWUKdW1hc2sgMDc3CgppZiBbIC1kICIke1JPTExJTkdTVE9ORV9IT01FOi19L3JvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbiIgXSAmJiBbIC1uICIke1JPTExJTkdTVE9ORV9IT01FOi19IiBdOyB0aGVuCiAgICA6CmVsaWYgWyAtZCAiJEhPTUUvRGV2ZWxvcG1lbnQvTUNQL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudC9yb2xsaW5nc3RvbmUtc3ByaW5nLWZvdW5kYXRpb24iIF07IHRoZW4KICAgIFJPTExJTkdTVE9ORV9IT01FPSIkSE9NRS9EZXZlbG9wbWVudC9NQ1Avcm9sbGluZ3N0b25lLW1jcC1hZ2VudGljLXByb2N1cmVtZW50IgplbHNlCiAgICBST0xMSU5HU1RPTkVfSE9NRT0iJEhPTUUvRGV2ZWxvcG1lbnQvT3BlblNvdXJjZS9yb2xsaW5nc3RvbmUtbWNwLWFnZW50aWMtcHJvY3VyZW1lbnQiCmZpCgpjZCAiJFJPTExJTkdTVE9ORV9IT01FL3JvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbiIKCmV4cG9ydCBKQVZBX0hPTUU9JCgvdXNyL2xpYmV4ZWMvamF2YV9ob21lIC12IDIxKQpleHBvcnQgUEFUSD0iJEpBVkFfSE9NRS9iaW46JFBBVEgiCmV4cG9ydCBEQl9VUkw9J2pkYmM6bXlzcWw6Ly9sb2NhbGhvc3Q6MzMwNi9wcm9jdXJlbWVudF9kYicKZXhwb3J0IERCX1VTRVI9J3Byb2N1cmVtZW50X2FwcCcKZXhwb3J0IEtFWUNMT0FLX0lTU1VFUj0naHR0cDovL2xvY2FsaG9zdDo4MDgwL3JlYWxtcy9yb2xsaW5nc3RvbmUtcHJvY3VyZW1lbnQnCmV4cG9ydCBTRVJWRVJfUE9SVD04MDgzCgpKQVI9J3Byb2N1cmVtZW50LXNlcnZpY2UvdGFyZ2V0L3Byb2N1cmVtZW50LXNlcnZpY2UtMC4xLjAtU05BUFNIT1QuamFyJwp0ZXN0IC1mICIkSkFSIiB8fCB7IGVjaG8gIlByb2N1cmVtZW50IEpBUiBtaXNzaW5nLiBDb21wbGV0ZSBNYXZlbiBidWlsZCBmaXJzdC4iOyBleGl0IDE7IH0KY3VybCAtZnNTICIkS0VZQ0xPQUtfSVNTVUVSLy53ZWxsLWtub3duL29wZW5pZC1jb25maWd1cmF0aW9uIiA+L2Rldi9udWxsCgpDUkVERU5USUFMX0RJUj0iJEhPTUUvLnJvbGxpbmdzdG9uZS9jcmVkZW50aWFscyIKQ1JFREVOVElBTF9GSUxFPSIkQ1JFREVOVElBTF9ESVIvcHJvY3VyZW1lbnQtZGIucGFzc3dvcmQiCm1rZGlyIC1wICIkQ1JFREVOVElBTF9ESVIiCmNobW9kIDcwMCAiJENSRURFTlRJQUxfRElSIgpNWVNRTF9DT05GSUc9IiQobWt0ZW1wKSIKdHJhcCAncm0gLWYgIiRNWVNRTF9DT05GSUciJyBFWElUCgp3cml0ZV9teXNxbF9jb25maWcoKSB7CiAgICBwcmludGYgJ1tjbGllbnRdXG51c2VyPXByb2N1cmVtZW50X2FwcFxucGFzc3dvcmQ9JXNcbmhvc3Q9bG9jYWxob3N0XG5wb3J0PTMzMDZcbnByb3RvY29sPVRDUFxuJyBcCiAgICAgICAgIiREQl9QQVNTV09SRCIgPiAiJE1ZU1FMX0NPTkZJRyIKfQoKREJfUEFTU1dPUkQ9JycKaWYgWyAtcyAiJENSRURFTlRJQUxfRklMRSIgXTsgdGhlbgogICAgREJfUEFTU1dPUkQ9IiQoY2F0ICIkQ1JFREVOVElBTF9GSUxFIikiCmZpCgppZiBwcmludGYgJyVzXG4nICIkREJfUEFTU1dPUkQiIHwgZ3JlcCAtRXEgJ15bMC05YS1mXXs0OH0kJzsgdGhlbgogICAgd3JpdGVfbXlzcWxfY29uZmlnCiAgICBpZiAhIG15c3FsIC0tZGVmYXVsdHMtZmlsZT0iJE1ZU1FMX0NPTkZJRyIgLWUgJ1NFTEVDVCAxOycgPi9kZXYvbnVsbCAyPiYxOyB0aGVuCiAgICAgICAgREJfUEFTU1dPUkQ9JycKICAgIGZpCmVsc2UKICAgIERCX1BBU1NXT1JEPScnCmZpCgppZiBbIC16ICIkREJfUEFTU1dPUkQiIF07IHRoZW4KICAgIGVjaG8gIj09PT09PT09PT0gUFJPVklTSU9OIExPQ0FMIFBST0NVUkVNRU5UIEFDQ09VTlQgPT09PT09PT09PSIKICAgIGVjaG8gIlRoaXMgY3JlYXRlcyBvciByZXNldHMgcHJvY3VyZW1lbnRfYXBwIG9uIHRoaXMgbG9jYWwgUE9DIE15U1FMIGluc3RhbmNlLiIKICAgIERCX1BBU1NXT1JEPSIkKG9wZW5zc2wgcmFuZCAtaGV4IDI0KSIKICAgIG15c3FsIC11IHJvb3QgLXAgPDxTUUwKU0VMRUNUIENPVU5UKCopIEFTIG9yZGVyX2NvdW50IEZST00gcHJvY3VyZW1lbnRfZGIucHVyY2hhc2Vfb3JkZXI7CkNSRUFURSBVU0VSIElGIE5PVCBFWElTVFMgJ3Byb2N1cmVtZW50X2FwcCdAJ2xvY2FsaG9zdCcKICAgIElERU5USUZJRUQgQlkgJyR7REJfUEFTU1dPUkR9JzsKQUxURVIgVVNFUiAncHJvY3VyZW1lbnRfYXBwJ0AnbG9jYWxob3N0JwogICAgSURFTlRJRklFRCBCWSAnJHtEQl9QQVNTV09SRH0nOwpHUkFOVCBTRUxFQ1QgT04gcHJvY3VyZW1lbnRfZGIuKiBUTyAncHJvY3VyZW1lbnRfYXBwJ0AnbG9jYWxob3N0JzsKU1FMCiAgICB3cml0ZV9teXNxbF9jb25maWcKZmkKCmVjaG8gIj09PT09PT09PT0gVkFMSURBVEUgUFJPQ1VSRU1FTlQgREFUQUJBU0UgPT09PT09PT09PSIKbXlzcWwgLS1kZWZhdWx0cy1maWxlPSIkTVlTUUxfQ09ORklHIiBwcm9jdXJlbWVudF9kYiBcCiAgICAtZSAnU0VMRUNUIENPVU5UKCopIEFTIG9yZGVyX2NvdW50IEZST00gcHVyY2hhc2Vfb3JkZXI7JwoKcHJpbnRmICclc1xuJyAiJERCX1BBU1NXT1JEIiA+ICIkQ1JFREVOVElBTF9GSUxFIgpjaG1vZCA2MDAgIiRDUkVERU5USUFMX0ZJTEUiCnJtIC1mICIkTVlTUUxfQ09ORklHIgpleHBvcnQgREJfUEFTU1dPUkQKCmVjaG8gIj09PT09PT09PT0gU1RBUlQgUFJPQ1VSRU1FTlQgUkVTVCBBUEkgT04gUE9SVCA4MDgzID09PT09PT09PT0iCiIkSkFWQV9IT01FL2Jpbi9qYXZhIiAtamFyICIkSkFSIgop cd8b74b6a1c629ec955fc3970d03182b6b7988e47b3cc74422844c9037a9e85c
+RS_COPY_api-8084_1 KApzZXQgLWUKdW1hc2sgMDc3CgppZiBbIC1kICIke1JPTExJTkdTVE9ORV9IT01FOi19L3JvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbiIgXSAmJiBbIC1uICIke1JPTExJTkdTVE9ORV9IT01FOi19IiBdOyB0aGVuCiAgICA6CmVsaWYgWyAtZCAiJEhPTUUvRGV2ZWxvcG1lbnQvTUNQL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudC9yb2xsaW5nc3RvbmUtc3ByaW5nLWZvdW5kYXRpb24iIF07IHRoZW4KICAgIFJPTExJTkdTVE9ORV9IT01FPSIkSE9NRS9EZXZlbG9wbWVudC9NQ1Avcm9sbGluZ3N0b25lLW1jcC1hZ2VudGljLXByb2N1cmVtZW50IgplbHNlCiAgICBST0xMSU5HU1RPTkVfSE9NRT0iJEhPTUUvRGV2ZWxvcG1lbnQvT3BlblNvdXJjZS9yb2xsaW5nc3RvbmUtbWNwLWFnZW50aWMtcHJvY3VyZW1lbnQiCmZpCgpjZCAiJFJPTExJTkdTVE9ORV9IT01FL3JvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbiIKCmV4cG9ydCBKQVZBX0hPTUU9JCgvdXNyL2xpYmV4ZWMvamF2YV9ob21lIC12IDIxKQpleHBvcnQgUEFUSD0iJEpBVkFfSE9NRS9iaW46JFBBVEgiCmV4cG9ydCBEQl9VUkw9J2pkYmM6bXlzcWw6Ly9sb2NhbGhvc3Q6MzMwNi9yZWNlaXZpbmdfZGInCmV4cG9ydCBEQl9VU0VSPSdyb2xsaW5nc3RvbmVfcmVjZWl2aW5nX2FwcCcKZXhwb3J0IEtFWUNMT0FLX0lTU1VFUj0naHR0cDovL2xvY2FsaG9zdDo4MDgwL3JlYWxtcy9yb2xsaW5nc3RvbmUtcHJvY3VyZW1lbnQnCmV4cG9ydCBTRVJWRVJfUE9SVD04MDg0CgpKQVI9J3JlY2VpdmluZy1zZXJ2aWNlL3RhcmdldC9yZWNlaXZpbmctc2VydmljZS0wLjEuMC1TTkFQU0hPVC5qYXInCnRlc3QgLWYgIiRKQVIiIHx8IHsgZWNobyAiUmVjZWl2aW5nIEpBUiBtaXNzaW5nLiBDb21wbGV0ZSBNYXZlbiBidWlsZCBmaXJzdC4iOyBleGl0IDE7IH0KY3VybCAtZnNTICIkS0VZQ0xPQUtfSVNTVUVSLy53ZWxsLWtub3duL29wZW5pZC1jb25maWd1cmF0aW9uIiA+L2Rldi9udWxsCgpDUkVERU5USUFMX0RJUj0iJEhPTUUvLnJvbGxpbmdzdG9uZS9jcmVkZW50aWFscyIKQ1JFREVOVElBTF9GSUxFPSIkQ1JFREVOVElBTF9ESVIvcmVjZWl2aW5nLWRiLnBhc3N3b3JkIgpta2RpciAtcCAiJENSRURFTlRJQUxfRElSIgpjaG1vZCA3MDAgIiRDUkVERU5USUFMX0RJUiIKTVlTUUxfQ09ORklHPSIkKG1rdGVtcCkiCnRyYXAgJ3JtIC1mICIkTVlTUUxfQ09ORklHIicgRVhJVAoKd3JpdGVfbXlzcWxfY29uZmlnKCkgewogICAgcHJpbnRmICdbY2xpZW50XVxudXNlcj1yb2xsaW5nc3RvbmVfcmVjZWl2aW5nX2FwcFxucGFzc3dvcmQ9JXNcbmhvc3Q9bG9jYWxob3N0XG5wb3J0PTMzMDZcbnByb3RvY29sPVRDUFxuJyBcCiAgICAgICAgIiREQl9QQVNTV09SRCIgPiAiJE1ZU1FMX0NPTkZJRyIKfQoKREJfUEFTU1dPUkQ9JycKaWYgWyAtcyAiJENSRURFTlRJQUxfRklMRSIgXTsgdGhlbgogICAgREJfUEFTU1dPUkQ9IiQoY2F0ICIkQ1JFREVOVElBTF9GSUxFIikiCmZpCgppZiBwcmludGYgJyVzXG4nICIkREJfUEFTU1dPUkQiIHwgZ3JlcCAtRXEgJ15bMC05YS1mXXs0OH0kJzsgdGhlbgogICAgd3JpdGVfbXlzcWxfY29uZmlnCiAgICBpZiAhIG15c3FsIC0tZGVmYXVsdHMtZmlsZT0iJE1ZU1FMX0NPTkZJRyIgLWUgJ1NFTEVDVCAxOycgPi9kZXYvbnVsbCAyPiYxOyB0aGVuCiAgICAgICAgREJfUEFTU1dPUkQ9JycKICAgIGZpCmVsc2UKICAgIERCX1BBU1NXT1JEPScnCmZpCgppZiBbIC16ICIkREJfUEFTU1dPUkQiIF07IHRoZW4KICAgIGVjaG8gIj09PT09PT09PT0gUFJPVklTSU9OIExPQ0FMIFJFQ0VJVklORyBBQ0NPVU5UID09PT09PT09PT0iCiAgICBlY2hvICJUaGlzIGNyZWF0ZXMgb3IgcmVzZXRzIHJvbGxpbmdzdG9uZV9yZWNlaXZpbmdfYXBwIG9uIHRoaXMgbG9jYWwgUE9DIE15U1FMIGluc3RhbmNlLiIKICAgIERCX1BBU1NXT1JEPSIkKG9wZW5zc2wgcmFuZCAtaGV4IDI0KSIKICAgIG15c3FsIC11IHJvb3QgLXAgPDxTUUwKU0VMRUNUIENPVU5UKCopIEFTIHNoaXBtZW50X2NvdW50IEZST00gcmVjZWl2aW5nX2RiLmluYm91bmRfc2hpcG1lbnQ7CkNSRUFURSBVU0VSIElGIE5PVCBFWElTVFMgJ3JvbGxpbmdzdG9uZV9yZWNlaXZpbmdfYXBwJ0AnbG9jYWxob3N0JwogICAgSURFTlRJRklFRCBCWSAnJHtEQl9QQVNTV09SRH0nOwpBTFRFUiBVU0VSICdyb2xsaW5nc3RvbmVfcmVjZWl2aW5nX2FwcCdAJ2xvY2FsaG9zdCcKICAgIElERU5USUZJRUQgQlkgJyR7REJfUEFTU1dPUkR9JzsKR1JBTlQgU0VMRUNUIE9OIHJlY2VpdmluZ19kYi4qIFRPICdyb2xsaW5nc3RvbmVfcmVjZWl2aW5nX2FwcCdAJ2xvY2FsaG9zdCc7ClNRTAogICAgd3JpdGVfbXlzcWxfY29uZmlnCmZpCgplY2hvICI9PT09PT09PT09IFZBTElEQVRFIFJFQ0VJVklORyBEQVRBQkFTRSA9PT09PT09PT09IgpteXNxbCAtLWRlZmF1bHRzLWZpbGU9IiRNWVNRTF9DT05GSUciIHJlY2VpdmluZ19kYiBcCiAgICAtZSAnU0VMRUNUIENPVU5UKCopIEFTIHNoaXBtZW50X2NvdW50IEZST00gaW5ib3VuZF9zaGlwbWVudDsnCgpwcmludGYgJyVzXG4nICIkREJfUEFTU1dPUkQiID4gIiRDUkVERU5USUFMX0ZJTEUiCmNobW9kIDYwMCAiJENSRURFTlRJQUxfRklMRSIKcm0gLWYgIiRNWVNRTF9DT05GSUciCmV4cG9ydCBEQl9QQVNTV09SRAoKZWNobyAiPT09PT09PT09PSBTVEFSVCBSRUNFSVZJTkcgUkVTVCBBUEkgT04gUE9SVCA4MDg0ID09PT09PT09PT0iCiIkSkFWQV9IT01FL2Jpbi9qYXZhIiAtamFyICIkSkFSIgop bc03f9c18769f57f71bee92b50e1c5be3e4d5be89d7ee660d2d053af87eede60
+RS_COPY_api-8085_1 KApzZXQgLWUKdW1hc2sgMDc3CgppZiBbIC1kICIke1JPTExJTkdTVE9ORV9IT01FOi19L3JvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbiIgXSAmJiBbIC1uICIke1JPTExJTkdTVE9ORV9IT01FOi19IiBdOyB0aGVuCiAgICA6CmVsaWYgWyAtZCAiJEhPTUUvRGV2ZWxvcG1lbnQvTUNQL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudC9yb2xsaW5nc3RvbmUtc3ByaW5nLWZvdW5kYXRpb24iIF07IHRoZW4KICAgIFJPTExJTkdTVE9ORV9IT01FPSIkSE9NRS9EZXZlbG9wbWVudC9NQ1Avcm9sbGluZ3N0b25lLW1jcC1hZ2VudGljLXByb2N1cmVtZW50IgplbHNlCiAgICBST0xMSU5HU1RPTkVfSE9NRT0iJEhPTUUvRGV2ZWxvcG1lbnQvT3BlblNvdXJjZS9yb2xsaW5nc3RvbmUtbWNwLWFnZW50aWMtcHJvY3VyZW1lbnQiCmZpCgpjZCAiJFJPTExJTkdTVE9ORV9IT01FL3JvbGxpbmdzdG9uZS1zcHJpbmctZm91bmRhdGlvbiIKCmV4cG9ydCBKQVZBX0hPTUU9JCgvdXNyL2xpYmV4ZWMvamF2YV9ob21lIC12IDIxKQpleHBvcnQgUEFUSD0iJEpBVkFfSE9NRS9iaW46JFBBVEgiCmV4cG9ydCBEQl9VUkw9J2pkYmM6bXlzcWw6Ly9sb2NhbGhvc3Q6MzMwNi9haV9lbXBsb3llZV9kYj9jb25uZWN0aW9uVGltZVpvbmU9VVRDJmZvcmNlQ29ubmVjdGlvblRpbWVab25lVG9TZXNzaW9uPXRydWUnCmV4cG9ydCBEQl9VU0VSPSdyb2xsaW5nc3RvbmVfYWlfZW1wbG95ZWVfYXBwJwpleHBvcnQgS0VZQ0xPQUtfSVNTVUVSPSdodHRwOi8vbG9jYWxob3N0OjgwODAvcmVhbG1zL3JvbGxpbmdzdG9uZS1wcm9jdXJlbWVudCcKZXhwb3J0IFNFUlZFUl9QT1JUPTgwODUKCkpBUj0ncm9sbGluZ3N0b25lLWFpLWVtcGxveWVlLXNlcnZpY2UvdGFyZ2V0L3JvbGxpbmdzdG9uZS1haS1lbXBsb3llZS1zZXJ2aWNlLTAuMS4wLVNOQVBTSE9ULmphcicKdGVzdCAtZiAiJEpBUiIgfHwgeyBlY2hvICJFbXBsb3llZSBKQVIgbWlzc2luZy4gQ29tcGxldGUgTWF2ZW4gYnVpbGQgZmlyc3QuIjsgZXhpdCAxOyB9CmN1cmwgLWZzUyAiJEtFWUNMT0FLX0lTU1VFUi8ud2VsbC1rbm93bi9vcGVuaWQtY29uZmlndXJhdGlvbiIgPi9kZXYvbnVsbAoKQ1JFREVOVElBTF9ESVI9IiRIT01FLy5yb2xsaW5nc3RvbmUvY3JlZGVudGlhbHMiCkNSRURFTlRJQUxfRklMRT0iJENSRURFTlRJQUxfRElSL2VtcGxveWVlLWRiLnBhc3N3b3JkIgpta2RpciAtcCAiJENSRURFTlRJQUxfRElSIgpjaG1vZCA3MDAgIiRDUkVERU5USUFMX0RJUiIKTVlTUUxfQ09ORklHPSIkKG1rdGVtcCkiCnRyYXAgJ3JtIC1mICIkTVlTUUxfQ09ORklHIicgRVhJVAoKd3JpdGVfbXlzcWxfY29uZmlnKCkgewogICAgcHJpbnRmICdbY2xpZW50XVxudXNlcj1yb2xsaW5nc3RvbmVfYWlfZW1wbG95ZWVfYXBwXG5wYXNzd29yZD0lc1xuaG9zdD1sb2NhbGhvc3RcbnBvcnQ9MzMwNlxucHJvdG9jb2w9VENQXG4nIFwKICAgICAgICAiJERCX1BBU1NXT1JEIiA+ICIkTVlTUUxfQ09ORklHIgp9CgpEQl9QQVNTV09SRD0nJwppZiBbIC1zICIkQ1JFREVOVElBTF9GSUxFIiBdOyB0aGVuCiAgICBEQl9QQVNTV09SRD0iJChjYXQgIiRDUkVERU5USUFMX0ZJTEUiKSIKZmkKCmlmIHByaW50ZiAnJXNcbicgIiREQl9QQVNTV09SRCIgfCBncmVwIC1FcSAnXlswLTlhLWZdezQ4fSQnOyB0aGVuCiAgICB3cml0ZV9teXNxbF9jb25maWcKICAgIGlmICEgbXlzcWwgLS1kZWZhdWx0cy1maWxlPSIkTVlTUUxfQ09ORklHIiAtZSAnU0VMRUNUIDE7JyA+L2Rldi9udWxsIDI+JjE7IHRoZW4KICAgICAgICBEQl9QQVNTV09SRD0nJwogICAgZmkKZWxzZQogICAgREJfUEFTU1dPUkQ9JycKZmkKCmlmIFsgLXogIiREQl9QQVNTV09SRCIgXTsgdGhlbgogICAgZWNobyAiPT09PT09PT09PSBQUk9WSVNJT04gTE9DQUwgRU1QTE9ZRUUgQUNDT1VOVCA9PT09PT09PT09IgogICAgZWNobyAiVGhpcyBjcmVhdGVzIG9yIHJlc2V0cyByb2xsaW5nc3RvbmVfYWlfZW1wbG95ZWVfYXBwIG9uIHRoaXMgbG9jYWwgUE9DIE15U1FMIGluc3RhbmNlLiIKICAgIERCX1BBU1NXT1JEPSIkKG9wZW5zc2wgcmFuZCAtaGV4IDI0KSIKICAgIG15c3FsIC11IHJvb3QgLXAgPDxTUUwKU0VMRUNUIENPVU5UKCopIEFTIGVtcGxveWVlX2NvdW50IEZST00gYWlfZW1wbG95ZWVfZGIuYWlfZW1wbG95ZWU7CkNSRUFURSBVU0VSIElGIE5PVCBFWElTVFMgJ3JvbGxpbmdzdG9uZV9haV9lbXBsb3llZV9hcHAnQCdsb2NhbGhvc3QnCiAgICBJREVOVElGSUVEIEJZICcke0RCX1BBU1NXT1JEfSc7CkFMVEVSIFVTRVIgJ3JvbGxpbmdzdG9uZV9haV9lbXBsb3llZV9hcHAnQCdsb2NhbGhvc3QnCiAgICBJREVOVElGSUVEIEJZICcke0RCX1BBU1NXT1JEfSc7CkdSQU5UIFNFTEVDVCBPTiBhaV9lbXBsb3llZV9kYi4qIFRPICdyb2xsaW5nc3RvbmVfYWlfZW1wbG95ZWVfYXBwJ0AnbG9jYWxob3N0JzsKU1FMCiAgICB3cml0ZV9teXNxbF9jb25maWcKZmkKCmVjaG8gIj09PT09PT09PT0gVkFMSURBVEUgRU1QTE9ZRUUgREFUQUJBU0UgPT09PT09PT09PSIKbXlzcWwgLS1kZWZhdWx0cy1maWxlPSIkTVlTUUxfQ09ORklHIiBhaV9lbXBsb3llZV9kYiBcCiAgICAtZSAnU0VMRUNUIENPVU5UKCopIEFTIGVtcGxveWVlX2NvdW50IEZST00gYWlfZW1wbG95ZWU7JwoKcHJpbnRmICclc1xuJyAiJERCX1BBU1NXT1JEIiA+ICIkQ1JFREVOVElBTF9GSUxFIgpjaG1vZCA2MDAgIiRDUkVERU5USUFMX0ZJTEUiCnJtIC1mICIkTVlTUUxfQ09ORklHIgpleHBvcnQgREJfUEFTU1dPUkQKCmVjaG8gIj09PT09PT09PT0gU1RBUlQgRU1QTE9ZRUUgUkVTVCBBUEkgT04gUE9SVCA4MDg1ID09PT09PT09PT0iCiIkSkFWQV9IT01FL2Jpbi9qYXZhIiAtamFyICIkSkFSIgop d7c20d1677410e6e2da67fe6c5f591a90ab52df72a5807ef9b1c19b28e62589e
+RS_COPY_mcp_1 KApzZXQgLWUKY2QgIiR7Uk9MTElOR1NUT05FX0hPTUU6LSRIT01FL0RldmVsb3BtZW50L01DUC9yb2xsaW5nc3RvbmUtbWNwLWFnZW50aWMtcHJvY3VyZW1lbnR9L3JvbGxpbmdzdG9uZS1weXRob24tZm91bmRhdGlvbiIgfHwKICAgIGNkICIkSE9NRS9EZXZlbG9wbWVudC9PcGVuU291cmNlL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudC9yb2xsaW5nc3RvbmUtcHl0aG9uLWZvdW5kYXRpb24iCgoudmVudi9iaW4vcHl0aG9uIHByb3Zpc2lvbl9pbnZlbnRvcnlfaWFtLnB5Ci52ZW52L2Jpbi9weXRob24gcHJvdmlzaW9uX3Byb2N1cmVtZW50X2lhbS5weQoudmVudi9iaW4vcHl0aG9uIHByb3Zpc2lvbl9yZWNlaXZpbmdfaWFtLnB5Cik= 50daec6627f82bdaf09627a2f8cc04ef868f26d24bfda361edf536060400f399
+RS_COPY_mcp-start_1 KApzZXQgLWUKdW1hc2sgMDc3CmNkICIke1JPTExJTkdTVE9ORV9IT01FOi0kSE9NRS9EZXZlbG9wbWVudC9NQ1Avcm9sbGluZ3N0b25lLW1jcC1hZ2VudGljLXByb2N1cmVtZW50fS9yb2xsaW5nc3RvbmUtcHl0aG9uLWZvdW5kYXRpb24iIHx8CiAgICBjZCAiJEhPTUUvRGV2ZWxvcG1lbnQvT3BlblNvdXJjZS9yb2xsaW5nc3RvbmUtbWNwLWFnZW50aWMtcHJvY3VyZW1lbnQvcm9sbGluZ3N0b25lLXB5dGhvbi1mb3VuZGF0aW9uIgoKUFlUSE9OPSIkUFdELy52ZW52L2Jpbi9weXRob24iCnRlc3QgLXggIiRQWVRIT04iIHx8IHsgZWNobyAiTWlzc2luZyAudmVudi9iaW4vcHl0aG9uIjsgZXhpdCAxOyB9CnRlc3QgLWYgLmVudiB8fCB7IGVjaG8gIk1pc3NpbmcgLmVudiI7IGV4aXQgMTsgfQoKZm9yIG5hbWUgaW4gQUkgU1VQUExJRVJfTUNQIElOVkVOVE9SWV9NQ1AgUFJPQ1VSRU1FTlRfTUNQIFJFQ0VJVklOR19NQ1A7IGRvCiAgICBrZXk9IlJPTExJTkdTVE9ORV8ke25hbWV9X0NMSUVOVF9TRUNSRVQiCiAgICB2YWx1ZT0iJCgiJFBZVEhPTiIgLW0gZG90ZW52IGdldCAiJGtleSIgMj4vZGV2L251bGwgfHwgdHJ1ZSkiCiAgICBpZiBbIC16ICIkdmFsdWUiIF0gJiYgWyAiJG5hbWUiID0gU1VQUExJRVJfTUNQIF07IHRoZW4KICAgICAgICB2YWx1ZT0iJHtST0xMSU5HU1RPTkVfU1VQUExJRVJfTUNQX0NMSUVOVF9TRUNSRVQ6LX0iCiAgICBmaQogICAgaWYgWyAteiAiJHZhbHVlIiBdICYmIFsgIiRuYW1lIiA9IFNVUFBMSUVSX01DUCBdOyB0aGVuCiAgICAgICAgcHJpbnRmICdzdXBwbGllci1tY3AgY2xpZW50IHNlY3JldCBmcm9tIEtleWNsb2FrIENyZWRlbnRpYWxzIHRhYjogJwogICAgICAgIElGUz0gcmVhZCAtciAtcyB2YWx1ZSA8IC9kZXYvdHR5CiAgICAgICAgcHJpbnRmICdcbicKICAgIGZpCiAgICB0ZXN0IC1uICIkdmFsdWUiIHx8IHsgZWNobyAiTWlzc2luZyAka2V5IGluIC5lbnYiOyBleGl0IDE7IH0KICAgIGV4cG9ydCAiJGtleT0kdmFsdWUiCmRvbmUKdW5zZXQgdmFsdWUKCkxPR1M9IiRIT01FLy5yb2xsaW5nc3RvbmUvbG9ncyIKbWtkaXIgLXAgIiRMT0dTIgpmb3IgcG9ydCBpbiA5MDAxIDkwMDIgOTAwMyA5MDA0OyBkbwogICAgaWYgbHNvZiAtblAgLWlUQ1A6IiRwb3J0IiAtc1RDUDpMSVNURU4gPi9kZXYvbnVsbCAyPiYxOyB0aGVuCiAgICAgICAgZWNobyAiUG9ydCAkcG9ydCBpcyBhbHJlYWR5IGluIHVzZTsgbm8gbmV3IHNlcnZlcnMgc3RhcnRlZC4iCiAgICAgICAgZXhpdCAxCiAgICBmaQpkb25lCgpmb3IgZG9tYWluIGluIHN1cHBsaWVyIGludmVudG9yeSBwcm9jdXJlbWVudCByZWNlaXZpbmc7IGRvCiAgICBub2h1cCAiJFBZVEhPTiIgLW0gInJvbGxpbmdzdG9uZV9tY3AuJHtkb21haW59X21jcF9zZXJ2ZXIiID4gIiRMT0dTLyRkb21haW4tbWNwLmxvZyIgMj4mMSAmCiAgICBlY2hvICIkZG9tYWluIE1DUCBQSUQ6ICQhIgpkb25lCgpmb3IgcG9ydCBpbiA5MDAxIDkwMDIgOTAwMyA5MDA0OyBkbwogICAgcmVhZHk9MAogICAgZm9yIGF0dGVtcHQgaW4gJChzZXEgMSAzMCk7IGRvCiAgICAgICAgaWYgWyAiJChjdXJsIC1zIC0tbWF4LXRpbWUgMiAtbyAvZGV2L251bGwgLXcgJyV7aHR0cF9jb2RlfScgImh0dHA6Ly8xMjcuMC4wLjE6JHBvcnQvbWNwIiB8fCB0cnVlKSIgPSA0MDEgXTsgdGhlbgogICAgICAgICAgICByZWFkeT0xCiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgZmkKICAgICAgICBzbGVlcCAxCiAgICBkb25lCiAgICBbICIkcmVhZHkiID0gMSBdIHx8IHsgZWNobyAiTUNQIHBvcnQgJHBvcnQgbm90IHJlYWR5OyBpbnNwZWN0ICRMT0dTIjsgZXhpdCAxOyB9CiAgICBlY2hvICJQQVNTOiBNQ1AgcG9ydCAkcG9ydCByZWplY3RzIGFub255bW91cyBhY2Nlc3MgKEhUVFAgNDAxKSIKZG9uZQoKIiRQWVRIT04iIHZhbGlkYXRlX2ludmVudG9yeV9tY3AucHkKIiRQWVRIT04iIHZhbGlkYXRlX3Byb2N1cmVtZW50X21jcC5weQoiJFBZVEhPTiIgdmFsaWRhdGVfcmVjZWl2aW5nX21jcC5weQplY2hvICJQQVNTOiBhbGwgZm91ciBNQ1AgbGlzdGVuZXJzIHJlYWR5OyB0aHJlZSBkb21haW4gdmFsaWRhdG9ycyBwYXNzZWQiCik= e0784e478786ab4399b268ec93925c4b976657406fe0cee5c418c2d62048566b
+RS_COPY_interactive_1 KApzZXQgLWUKdW1hc2sgMDc3CgpjZCAiJHtST0xMSU5HU1RPTkVfSE9NRTotJEhPTUUvRGV2ZWxvcG1lbnQvTUNQL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudH0vcm9sbGluZ3N0b25lLXB5dGhvbi1mb3VuZGF0aW9uIiB8fAogICAgY2QgIiRIT01FL0RldmVsb3BtZW50L09wZW5Tb3VyY2Uvcm9sbGluZ3N0b25lLW1jcC1hZ2VudGljLXByb2N1cmVtZW50L3JvbGxpbmdzdG9uZS1weXRob24tZm91bmRhdGlvbiIKClBZVEhPTj0iJFBXRC8udmVudi9iaW4vcHl0aG9uIgp0ZXN0IC14ICIkUFlUSE9OIiB8fCB7IGVjaG8gIk1pc3NpbmcgLnZlbnYvYmluL3B5dGhvbiI7IGV4aXQgMTsgfQoKZm9yIGtleSBpbiBBTlRIUk9QSUNfQVBJX0tFWSBST0xMSU5HU1RPTkVfQUlfQ0xJRU5UX1NFQ1JFVDsgZG8KICAgIHZhbHVlPSIkKCIkUFlUSE9OIiAtbSBkb3RlbnYgZ2V0ICIka2V5IiAyPi9kZXYvbnVsbCB8fCB0cnVlKSIKICAgIGlmIFsgLXogIiR2YWx1ZSIgXTsgdGhlbgogICAgICAgIHZhbHVlPSIkKHByaW50ZW52ICIka2V5IiB8fCB0cnVlKSIKICAgIGZpCiAgICB0ZXN0IC1uICIkdmFsdWUiIHx8IHsgZWNobyAiTWlzc2luZyAka2V5IGluIC5lbnYgb3IgdGVybWluYWwgZW52aXJvbm1lbnQiOyBleGl0IDE7IH0KICAgIGV4cG9ydCAiJGtleT0kdmFsdWUiCmRvbmUKdW5zZXQgdmFsdWUKCmZvciBwb3J0IGluIDUwMDAgNTAwMTsgZG8KICAgIGlmIGxzb2YgLW5QIC1pVENQOiIkcG9ydCIgLXNUQ1A6TElTVEVOID4vZGV2L251bGwgMj4mMTsgdGhlbgogICAgICAgIGVjaG8gIlBvcnQgJHBvcnQgYWxyZWFkeSBpbiB1c2UuIEluc3BlY3QgdGhlIGV4aXN0aW5nIGxpc3RlbmVyLiIKICAgICAgICBleGl0IDEKICAgIGZpCmRvbmUKCkxPR1M9IiRIT01FLy5yb2xsaW5nc3RvbmUvbG9ncyIKbWtkaXIgLXAgIiRMT0dTIgoKbm9odXAgIiRQWVRIT04iIGFsZXhfbXVsdGlfd2ViLnB5ID4gIiRMT0dTL2FsZXgtd2ViLmxvZyIgMj4mMSAmCmVjaG8gIkFsZXggUElEOiAkISIKbm9odXAgIiRQWVRIT04iIGdvdmVybmFuY2VfZGFzaGJvYXJkLnB5ID4gIiRMT0dTL2dvdmVybmFuY2UtZGFzaGJvYXJkLmxvZyIgMj4mMSAmCmVjaG8gIkdvdmVybmFuY2UgZGFzaGJvYXJkIFBJRDogJCEiCgpmb3IgcG9ydCBpbiA1MDAwIDUwMDE7IGRvCiAgICByZWFkeT0wCiAgICBmb3IgYXR0ZW1wdCBpbiAkKHNlcSAxIDMwKTsgZG8KICAgICAgICBpZiBjdXJsIC1mc1MgLS1tYXgtdGltZSAyICJodHRwOi8vMTI3LjAuMC4xOiRwb3J0LyIgPi9kZXYvbnVsbCAyPiYxOyB0aGVuCiAgICAgICAgICAgIHJlYWR5PTEKICAgICAgICAgICAgYnJlYWsKICAgICAgICBmaQogICAgICAgIHNsZWVwIDEKICAgIGRvbmUKICAgIFsgIiRyZWFkeSIgPSAxIF0gfHwgeyBlY2hvICJQb3J0ICRwb3J0IG5vdCByZWFkeTsgaW5zcGVjdCAkTE9HUyI7IGV4aXQgMTsgfQogICAgZWNobyAiUEFTUzogaHR0cDovLzEyNy4wLjAuMTokcG9ydC8iCmRvbmUKCmVjaG8gIkFsZXg6IGh0dHA6Ly8xMjcuMC4wLjE6NTAwMC8iCmVjaG8gIkdvdmVybmFuY2UgZGFzaGJvYXJkOiBodHRwOi8vMTI3LjAuMC4xOjUwMDEvIgop 8f11cb1733a50d800f63f9fa8a8cd11eefe3e78b4e559696640fd5a1e7052f1d
+RS_COPY_replenishment_1 KApzZXQgLWUKaWYgWyAhIC1mIGFsZXhfcmVwbGVuaXNobWVudC5weSBdOyB0aGVuCiAgICBjZCAiJHtST0xMSU5HU1RPTkVfSE9NRTotJEhPTUUvRGV2ZWxvcG1lbnQvTUNQL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudH0vcm9sbGluZ3N0b25lLXB5dGhvbi1mb3VuZGF0aW9uIiB8fAogICAgICAgIGNkICIkSE9NRS9EZXZlbG9wbWVudC9PcGVuU291cmNlL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudC9yb2xsaW5nc3RvbmUtcHl0aG9uLWZvdW5kYXRpb24iCmZpCgoudmVudi9iaW4vcHl0aG9uIC1tIHVuaXR0ZXN0IC1xIHRlc3RfcmVwbGVuaXNobWVudF9lbmdpbmUgJiYKICAgIC52ZW52L2Jpbi9weXRob24gLXUgYWxleF9yZXBsZW5pc2htZW50LnB5IC0td2FyZWhvdXNlIERDLUFUTCAtLXNrdSBTS1UtMTAwMDMgLS1jdXJyZW5jeSBVU0QKKQ== 1df3d9505b7a0748ac91a348ef72e5d52854fddcbeec0a8f410630c13018746a
+RS_COPY_console_1 KApzZXQgLWUKaWYgWyAhIC1mIHJ1bl9zaW1wbGVfY29uc29sZS5weSBdOyB0aGVuCiAgICBjZCAiJHtST0xMSU5HU1RPTkVfSE9NRTotJEhPTUUvRGV2ZWxvcG1lbnQvTUNQL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudH0vcm9sbGluZ3N0b25lLXB5dGhvbi1mb3VuZGF0aW9uIiB8fAogICAgICAgIGNkICIkSE9NRS9EZXZlbG9wbWVudC9PcGVuU291cmNlL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudC9yb2xsaW5nc3RvbmUtcHl0aG9uLWZvdW5kYXRpb24iCmZpCmV4cG9ydCBKQVZBX0hPTUU9IiQoL3Vzci9saWJleGVjL2phdmFfaG9tZSAtdiAyMSkiCmV4cG9ydCBQQVRIPSIkSkFWQV9IT01FL2JpbjokUEFUSCIKCi52ZW52L2Jpbi9weXRob24gLW0gdW5pdHRlc3QgLXEgdGVzdF9zaW1wbGVfZW1wbG95ZWVfY29uc29sZSBcCiAgICB0ZXN0X2VtcGxveWVlX2NvbnNvbGUgdGVzdF9yZXBsZW5pc2htZW50X2VuZ2luZSAmJgogICAgLnZlbnYvYmluL3B5dGhvbiAtdSBydW5fc2ltcGxlX2NvbnNvbGUucHkKKQ== 449ada74038b495098d296756cba025712d4954213322fac265b6042a8bbb364
+RS_COPY_quartz_1 KApzZXQgLWUKaWYgWyAhIC1mIHJ1bl9pbnRlZ3JhdGVkX3BpbG90LnB5IF07IHRoZW4KICAgIGNkICIke1JPTExJTkdTVE9ORV9IT01FOi0kSE9NRS9EZXZlbG9wbWVudC9NQ1Avcm9sbGluZ3N0b25lLW1jcC1hZ2VudGljLXByb2N1cmVtZW50fS9yb2xsaW5nc3RvbmUtcHl0aG9uLWZvdW5kYXRpb24iIHx8CiAgICAgICAgY2QgIiRIT01FL0RldmVsb3BtZW50L09wZW5Tb3VyY2Uvcm9sbGluZ3N0b25lLW1jcC1hZ2VudGljLXByb2N1cmVtZW50L3JvbGxpbmdzdG9uZS1weXRob24tZm91bmRhdGlvbiIKZmkKZXhwb3J0IEpBVkFfSE9NRT0iJCgvdXNyL2xpYmV4ZWMvamF2YV9ob21lIC12IDIxKSIKZXhwb3J0IFBBVEg9IiRKQVZBX0hPTUUvYmluOiRQQVRIIgoKLnZlbnYvYmluL3B5dGhvbiAtbSB1bml0dGVzdCAtcSB0ZXN0X2ludGVncmF0ZWRfcGlsb3QgXAogICAgdGVzdF9ydW50aW1lX2J1ZGdldCB0ZXN0X3JlcGxlbmlzaG1lbnRfZW5naW5lIFwKICAgIHRlc3RfcHJvY3VyZW1lbnRfd3JpdGVfdG9vbHMgdGVzdF9hdXRvbm9tb3VzX3B1cmNoYXNpbmcgXAogICAgdGVzdF9lbXBsb3llZV9jb25zb2xlICYmCiAgICAudmVudi9iaW4vcHl0aG9uIC11IHJ1bl9pbnRlZ3JhdGVkX3BpbG90LnB5Cik= ad68fab2cfd8faa41a4e40c0f99c6f8ecd9b37904071718c72e1b11d6e3cbd21
+RS_COPY_observer_1 KApzZXQgLWUKaWYgWyAhIC1mIGRlcGxveV9nb3Zlcm5lZF9vYnNlcnZlci5weSBdOyB0aGVuCiAgICBjZCAiJHtST0xMSU5HU1RPTkVfSE9NRTotJEhPTUUvRGV2ZWxvcG1lbnQvTUNQL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudH0vcm9sbGluZ3N0b25lLXB5dGhvbi1mb3VuZGF0aW9uIiB8fAogICAgICAgIGNkICIkSE9NRS9EZXZlbG9wbWVudC9PcGVuU291cmNlL3JvbGxpbmdzdG9uZS1tY3AtYWdlbnRpYy1wcm9jdXJlbWVudC9yb2xsaW5nc3RvbmUtcHl0aG9uLWZvdW5kYXRpb24iCmZpCi52ZW52L2Jpbi9weXRob24gLXUgZGVwbG95X2dvdmVybmVkX29ic2VydmVyLnB5IGluc3RhbGwgJiYKICAgIC52ZW52L2Jpbi9weXRob24gZGVwbG95X2dvdmVybmVkX29ic2VydmVyLnB5IHN0YXR1cwop d5ae7e2bdc11722634614be3f5f92329af85cfc072619b765f6384c25e9396f7
+RS_COPY_academy-8131_1 Y2QgIiRST0xMSU5HU1RPTkVfSE9NRS9yb2xsaW5nc3RvbmUtbWNwLWFjYWRlbXkiCm12biBjbGVhbiB2ZXJpZnkKbXZuIHNwcmluZy1ib290OnJ1biAtRHNwcmluZy1ib290LnJ1bi5hcmd1bWVudHM9Ii0tc2VydmVyLnBvcnQ9ODEzMSI= d6c067a993decd714d20564c4b06c71057b8cb63d1871c2a0c1158da7be4efc8
+RS_COPY_academy-8132_1 Y2QgIiRST0xMSU5HU1RPTkVfSE9NRS9yb2xsaW5nc3RvbmUtYWdlbnRpYy1haS1hY2FkZW15Igptdm4gY2xlYW4gdmVyaWZ5Cm12biBzcHJpbmctYm9vdDpydW4gLURzcHJpbmctYm9vdC5ydW4uYXJndW1lbnRzPSItLXNlcnZlci5wb3J0PTgxMzIi d42154b907e0c078251a7b0c892f2167353ff05ee747f8de276021c38451cb68
+RS_COPY_operations_1 bHNvZiAtblAgLWlUQ1AgLXNUQ1A6TElTVEVOIHwgZ3JlcCAtRSAnOigzMzA2fDgwOFswLTVdfDkwMFsxLTRdfDUwMFswMV18ODEzWzEyXSkoW1s6c3BhY2U6XV18JCknCmxzIC1sICIkSE9NRS8ucm9sbGluZ3N0b25lL2xvZ3Mi f6ec6a0576e8406178ba0d8c3b9fbe92bcaf219cacb50e785436e759a9b77e42
+</script>
+<script th:inline="none">
+(function () {
+  "use strict";
+  const payload = document.getElementById("runbook-copy-payload");
+  const entries = new Map();
+  for (const line of payload.textContent.trim().split(/\r?\n/)) {
+    const [key, encoded, digest] = line.trim().split(/\s+/);
+    if (key && encoded && /^[a-f0-9]{64}$/.test(digest)) {
+      entries.set(key, {encoded, digest});
+    }
+  }
+  const shellQuote = value => "'" + value.replace(/'/g, "'\"'\"'") + "'";
+  function entryFor(button) {
+    const section = button.closest("section[id]");
+    if (!section) return null;
+    const index = Array.from(section.querySelectorAll(".tc-copy")).indexOf(button);
+    if (index < 0) return null;
+    const key = "RS_COPY_" + section.id + "_" + (index + 1);
+    const entry = entries.get(key);
+    if (!entry) return null;
+    const code = button.closest(".tc-code")?.querySelector("pre code");
+    const decoded = new TextDecoder("utf-8", {fatal: true}).decode(Uint8Array.from(atob(entry.encoded), ch => ch.charCodeAt(0)));
+    if (!code || code.textContent !== decoded) return null;
+    return {key, digest: entry.digest};
+  }
+  function terminalCommand(entry) {
+    const url = new URL(window.location.href);
+    url.hash = "";
+    url.search = "";
+    if (!/^https?:$/.test(url.protocol)) throw new Error("Open Runbook in Academy");
+    // Read the embedded payload from this same served HTML; verify it before use.
+    // Source the file in the current terminal so cd/export/venv semantics are retained.
+    const selector = '$1=="' + entry.key + '"{print $2}';
+    return '_rs_file=$(mktemp) && curl -fsS ' + shellQuote(url.href) +
+      ' | awk ' + shellQuote(selector) + ' | openssl base64 -d -A >"$_rs_file" && ' +
+      '[ "$(shasum -a 256 "$_rs_file" | cut -d " " -f 1)" = ' + shellQuote(entry.digest) +
+      ' ] && . "$_rs_file"; _rs_status=$?; rm -f "${_rs_file:-}"; (exit "$_rs_status")';
+  }
+  async function copyPlainText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try { await navigator.clipboard.writeText(text); return; } catch (_) {}
+    }
+    const textarea = document.createElement("textarea");
+    const focus = document.activeElement;
+    textarea.value = text;
+    textarea.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+    document.body.appendChild(textarea);
+    try {
+      textarea.focus(); textarea.select();
+      if (!document.execCommand("copy")) throw new Error("Clipboard unavailable");
+    } finally {
+      textarea.remove();
+      if (focus) focus.focus();
+    }
+  }
+  function setup() {
+    for (const button of document.querySelectorAll("main .tc-copy")) {
+      button.title = "Copy short terminal command to execute this exact displayed block";
+      button.setAttribute("aria-label", button.title);
+    }
+  }
+  // Intercept in capture phase before the existing shared Academy target listener.
+  document.addEventListener("click", async function (event) {
+    const button = event.target.closest?.("main .tc-copy");
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    try {
+      const entry = entryFor(button);
+      if (!entry) {
+        button.textContent = "Copy data out of date";
+        return;
+      }
+      await copyPlainText(terminalCommand(entry));
+      button.textContent = "Copied";
+    } catch (_) {
+      button.textContent = "Copy failed";
+    }
+    setTimeout(() => { button.textContent = "Copy"; }, 2200);
+  }, true);
+  setup();
+})();
+</script>
 </body></html>
