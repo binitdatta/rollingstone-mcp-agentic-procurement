@@ -1,0 +1,1 @@
+_rs_file=$(mktemp) && curl -fsS 'http://localhost:8132/runbook' | awk '$1=="RS_COPY_api-8081_1"{print $2}' | openssl base64 -d -A >"$_rs_file" && [ "$(shasum -a 256 "$_rs_file" | cut -d " " -f 1)" = '7a05ce50517b0bb5d4c24cd07b1b358c6c5b4280bd5276506a1dbc15f91675e5' ] && . "$_rs_file"; _rs_status=$?; rm -f "${_rs_file:-}"; (exit "$_rs_status")

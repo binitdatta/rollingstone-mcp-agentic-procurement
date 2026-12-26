@@ -387,7 +387,7 @@ def index():
                             factory,
                             api_key=API_KEY,
                             model=MODEL,
-                            max_tokens=4096,
+                            max_tokens=8192,
                         ) as claude:
 
                             result = asyncio.run(
