@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+
+<header class="tc-page-band">
+  <div class="container-xxl">
+    <div class="tc-eyebrow-light">MCP · Enterprise integration architecture</div>
+    <h1><i class="bi bi-diagram-3"></i> LangGraph Without MCP vs. With MCP</h1>
+    <p class="tc-page-subtitle mb-0">Two ways to connect a Python agentic AI workflow to the same secured enterprise applications. Understand what changes, what stays the same, and where the integration code belongs.</p>
+  </div>
+</header>
+
+<main class="container-xxl tc-content">
+  <div class="row g-4">
+    <article class="col-lg-9 tc-main-col">
+      <section id="without-mcp" class="tc-section mt-0">
+        <h2 class="tc-section-title">1. LangGraph without MCP — direct REST integration</h2>
+        <p>LangGraph is the Python workflow orchestration library in the agentic AI application. We define custom Python functions as graph nodes and wire them together with edges. When a node needs enterprise data, its implementation calls the relevant enterprise REST API directly, or delegates that work to a Python REST client embedded in the same application.</p>
+        <figure class="card p-3 mb-4">
+          <a th:href="@{/img/lang-graph-2.png}" target="_blank" rel="noopener noreferrer">
+            <img th:src="@{/img/lang-graph-2.png}" class="img-fluid w-100 rounded-3 border"
+                 alt="Agentic AI without MCP: LangGraph orchestrates Python nodes connected to custom REST clients, which call the Inventory, Supplier and Procurement Spring Boot APIs and corresponding MySQL databases. Keycloak issues tokens and APIs validate them.">
+          </a>
+          <figcaption class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <span class="small text-muted">Architecture 1: custom Python REST integrations inside the agentic AI application.</span>
+            <a th:href="@{/img/lang-graph-2.png}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-arrows-fullscreen me-1"></i> View full-size architecture
+            </a>
+          </figcaption>
+        </figure>
+
+        <h3 class="h5">How the request travels</h3>
+        <ol>
+          <li><strong>Business user:</strong> asks Alex, for example, to assess a warehouse inventory shortage.</li>
+          <li><strong>Agent application:</strong> invokes the compiled LangGraph workflow with the request and initial state.</li>
+          <li><strong>LangGraph:</strong> executes the appropriate registered nodes according to the graph's edges and routing rules. The application can invoke an LLM where needed to interpret the request or summarize the results.</li>
+          <li><strong>Embedded Python functions:</strong> invoke API-specific adapters such as the inventory, supplier and procurement REST clients. The application owns endpoint URLs, request parameters, JSON payloads, token acquisition and response handling.</li>
+          <li><strong>Keycloak and enterprise REST APIs:</strong> the client obtains an appropriately scoped access token for the target API. Each REST service validates the token, enforces authorization and business rules, and retrieves data from its own MySQL database.</li>
+          <li><strong>Return to the workflow:</strong> each node returns its result as a state update. LangGraph continues according to the graph and the application returns the final result to the user.</li>
+        </ol>
+
+        <div class="tc-code mb-3">
+          <div class="tc-code-head"><span>Illustrative Python node · no MCP</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div>
+          <pre th:inline="none"><code>def get_inventory(state):
+    # Application-owned REST integration adapter.
+    rows = inventory_rest_client.get_availability(
+        warehouse=state["warehouse"],
+        sku=state["sku"],
+    )
+    return {"inventory": rows}</code></pre>
+        </div>
+        <p class="small text-muted">This snippet illustrates the boundary, not an executable RollingStone REST contract. The adapter and securely configured credentials are assumed.</p>
+        <div class="alert alert-primary mb-0"><strong>Key point:</strong> This is already a valid agentic AI architecture. LangGraph does not depend on MCP. The application needs custom integrations (or reusable REST SDKs) for the enterprise services it accesses.</div>
+      </section>
+
+      <section id="with-mcp" class="tc-section">
+        <h2 class="tc-section-title">2. LangGraph with MCP — standardized tool integration</h2>
+        <p>The LangGraph workflow and custom Python nodes still exist. What changes is how the node accesses enterprise capabilities. Rather than embedding an API-specific REST adapter for every domain, it can use an MCP client to call a tool provided by a domain MCP server. The server owns the downstream REST integration.</p>
+        <figure class="card p-3 mb-4">
+          <a th:href="@{/img/lang-graph-3.png}" target="_blank" rel="noopener noreferrer">
+            <img th:src="@{/img/lang-graph-3.png}" class="img-fluid w-100 rounded-3 border"
+                 alt="Agentic AI with MCP: LangGraph nodes call an MCP client, which communicates with Inventory, Supplier and Procurement MCP servers using JSON-RPC. Each MCP server calls the corresponding secured Spring Boot REST API, backed by MySQL.">
+          </a>
+          <figcaption class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <span class="small text-muted">Architecture 2: the MCP client and reusable domain MCP servers separate orchestration from REST integration.</span>
+            <a th:href="@{/img/lang-graph-3.png}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-arrows-fullscreen me-1"></i> View full-size architecture
+            </a>
+          </figcaption>
+        </figure>
+
+        <h3 class="h5">How the same request travels</h3>
+        <ol>
+          <li><strong>Business user:</strong> asks the same warehouse inventory question.</li>
+          <li><strong>LangGraph:</strong> invokes the same type of stateful workflow and selects the appropriate node.</li>
+          <li><strong>MCP client:</strong> connects to the configured domain MCP server, initializes the MCP connection and discovers its available tools using <code>tools/list</code>. Discovery can be performed when needed rather than before every invocation.</li>
+          <li><strong>Tool invocation:</strong> the application calls an exposed tool using <code>tools/call</code> with its name and arguments. The MCP connection uses JSON-RPC messages over the configured transport, such as Streamable HTTP.</li>
+          <li><strong>Domain MCP server:</strong> validates the caller and tool arguments, translates them into the corresponding REST request and obtains an appropriately authorized downstream API token if required.</li>
+          <li><strong>Enterprise REST API:</strong> validates its token, enforces business rules and retrieves data from MySQL, exactly as in the direct integration architecture.</li>
+          <li><strong>MCP result:</strong> the server returns the structured tool result to the application. The node updates LangGraph state and the workflow continues.</li>
+        </ol>
+
+        <div class="tc-code mb-3">
+          <div class="tc-code-head"><span>Illustrative Python node · using an initialized MCP SDK ClientSession</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div>
+          <pre th:inline="none"><code>async def get_inventory(state):
+    result = await inventory_mcp_session.call_tool(
+        "get_inventory_availability",
+        arguments={
+            "warehouse_code": state["warehouse"],
+            "product_sku": state["sku"],
+        },
+    )
+    if result.isError:
+        raise RuntimeError("Inventory MCP tool failed")
+    return {"inventory": result.model_dump(mode="json")}</code></pre>
+        </div>
+        <p class="small text-muted">The initialized session, authentication and tool schema are illustrative. In real code, inspect the discovered input schema and the structured business result before treating an operation as successful. A business failure can be returned without a protocol error.</p>
+        <div class="alert alert-primary mb-0"><strong>Key point:</strong> MCP standardizes the interface between the AI application and the tool provider. It does not replace LangGraph, the LLM, OAuth2, REST APIs, or databases.</div>
+      </section>
+
+      <section id="security" class="tc-section">
+        <h2 class="tc-section-title">3. Where Keycloak fits in both architectures</h2>
+        <p>Introducing MCP adds a separate security boundary. The AI application's MCP access token should not automatically be accepted by an enterprise REST API with a different audience.</p>
+        <div class="table-responsive">
+          <table class="table table-tc table-bordered bg-white">
+            <thead><tr><th>Security responsibility</th><th>Without MCP</th><th>With MCP in RollingStone</th></tr></thead>
+            <tbody>
+              <tr><td>Initial token</td><td>AI application requests an API access token.</td><td>Alex requests a domain MCP access token using OAuth2 Client Credentials.</td></tr>
+              <tr><td>Downstream token</td><td>Application sends the API token to the REST service.</td><td>MCP server exchanges the incoming token through Keycloak for the corresponding REST API audience.</td></tr>
+              <tr><td>Enforcement</td><td>REST API checks issuer, signature, audience, permissions and business rules.</td><td>MCP server checks its own audience and tool authorization; REST API independently checks the exchanged token and business rules.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mb-0"><strong>Reading the security annotation in Architecture 2:</strong> the diagram describes token exchange generically. In this POC's token delegation flow, the <em>domain MCP server</em>, not the embedded MCP client, performs the exchange to an API token. Access is limited by the configured scopes, roles and audience.</p>
+      </section>
+
+      <section id="comparison" class="tc-section">
+        <h2 class="tc-section-title">4. Compare the two architectures</h2>
+        <div class="table-responsive">
+          <table class="table table-tc table-bordered bg-white">
+            <thead><tr><th>Concern</th><th>Without MCP</th><th>With MCP</th></tr></thead>
+            <tbody>
+              <tr><td>Workflow design</td><td>LangGraph nodes, edges and state</td><td>Same LangGraph concepts</td></tr>
+              <tr><td>Integration code</td><td>Inside each consuming application or shared SDK</td><td>In reusable domain MCP servers</td></tr>
+              <tr><td>External capability contract</td><td>REST resource paths and API-specific schemas</td><td>Discoverable MCP tools and their input schemas</td></tr>
+              <tr><td>Transport</td><td>HTTP REST with JSON</td><td>MCP transport to servers; REST + JSON downstream</td></tr>
+              <tr><td>Reuse across AI apps</td><td>Share or duplicate client adapters</td><td>Multiple compatible clients can use one domain MCP server</td></tr>
+              <tr><td>Operational overhead</td><td>Fewer network components</td><td>Additional server, authentication, monitoring and failure boundary</td></tr>
+              <tr><td>Business authority</td><td>REST API and database enforce rules</td><td>REST API and database still enforce rules</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="reuse" class="tc-section">
+        <h2 class="tc-section-title">5. Why MCP matters when AI applications multiply</h2>
+        <p>Imagine that five independently developed agentic AI applications need to access four enterprise domains. If each application implements a separate adapter per domain, there are 5 × 4 = 20 application-to-domain integration implementations. A reusable MCP server per domain can centralize much of that domain-specific code into four server implementations, with each AI application using the common MCP protocol.</p>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6"><div class="card p-3 h-100"><h3 class="h6">Independent direct integrations</h3><div class="display-6 fw-bold text-primary">20</div><p class="mb-0 text-muted">5 applications × 4 domain-specific adapters, if every app builds its own.</p></div></div>
+          <div class="col-md-6"><div class="card p-3 h-100"><h3 class="h6">Reusable MCP integrations</h3><div class="display-6 fw-bold text-primary">4</div><p class="mb-0 text-muted">One shared domain MCP server per domain, plus client integration and configuration in the applications.</p></div></div>
+        </div>
+        <p>This is an illustrative implementation-count comparison, not a performance guarantee. Direct REST clients can also be shared as libraries, and MCP clients still need configuration, authentication, contracts and testing. The benefit of MCP is a common protocol across applications and independently deployable capability providers, not the elimination of all integration work.</p>
+      </section>
+
+      <section id="summary" class="tc-section">
+        <h2 class="tc-section-title">6. The essential mental model</h2>
+        <div class="card p-3">
+          <p class="mb-2"><strong>LangGraph:</strong> decides the workflow sequence through graph nodes, state and edges.</p>
+          <p class="mb-2"><strong>MCP:</strong> provides a standard protocol for discovering and invoking capabilities exposed by another system.</p>
+          <p class="mb-0"><strong>Enterprise applications:</strong> remain authoritative for data, authorization, transactions and business rules.</p>
+        </div>
+        <p class="mt-3">The diagrams show a conceptual LangGraph-based version of the RollingStone architecture, using three of its business domains for clarity. They do not assert that every existing Alex implementation is built with LangGraph. An LLM is optional in a LangGraph application, and can be used with or without MCP.</p>
+        <div class="tc-pager">
+          <a class="btn btn-outline-primary" th:href="@{/learn/mcp/langgraph-build-invoke}"><i class="bi bi-arrow-left"></i> LangGraph: Build and Execute</a>
+          <a class="btn btn-primary" th:href="@{/learn/mcp/langgraph-mental-model}">MCP explained through LangGraph <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </section>
+    </article>
+    <aside class="col-lg-3 tc-side-col">
+      <nav class="card p-3 tc-side" aria-label="On this page">
+        <h2 class="h6 mb-1">On this page</h2>
+        <a href="#without-mcp">1. LangGraph without MCP</a>
+        <a href="#with-mcp">2. LangGraph with MCP</a>
+        <a href="#security">3. Keycloak and token exchange</a>
+        <a href="#comparison">4. Architecture comparison</a>
+        <a href="#reuse">5. Enterprise reuse and scale</a>
+        <a href="#summary">6. The essential mental model</a>
+        <hr class="my-2">
+        <a th:href="@{/}">All lessons</a>
+      </nav>
+    </aside>
+  </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

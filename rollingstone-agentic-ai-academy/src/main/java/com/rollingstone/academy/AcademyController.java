@@ -54,7 +54,30 @@ public class AcademyController {
 
     @ModelAttribute("groups")
     public List<Group> groups() {
-        return catalog.groups();
+        // Add the standalone HTML lesson to the MCP dropdown without changing the catalog.
+        return catalog.groups().stream().map(group -> {
+            if (!"mcp".equals(group.id())) return group;
+            var links = new ArrayList<>(group.lessons());
+            if (links.stream().noneMatch(link -> "mcp/langgraph-build-invoke".equals(link.id()))) {
+                int position = 0;
+                while (position < links.size()
+                        && !"mcp/langgraph-mental-model".equals(links.get(position).id())) {
+                    position++;
+                }
+                links.add(position, new Link("mcp/langgraph-build-invoke",
+                        "LangGraph: Build and Execute"));
+            }
+            if (links.stream().noneMatch(link -> "mcp/langgraph-with-without-mcp".equals(link.id()))) {
+                int position = 0;
+                while (position < links.size()
+                        && !"mcp/langgraph-mental-model".equals(links.get(position).id())) {
+                    position++;
+                }
+                links.add(position, new Link("mcp/langgraph-with-without-mcp",
+                        "LangGraph Without MCP vs. With MCP"));
+            }
+            return new Group(group.id(), group.title(), group.icon(), List.copyOf(links));
+        }).toList();
     }
 
     @GetMapping("/")
@@ -80,6 +103,20 @@ public class AcademyController {
                 "next", i + 1 < catalog.lessons().size() ? catalog.lessons().get(i + 1) : null);
         return "lesson";
     }
+    @GetMapping("/learn/mcp/langgraph-build-invoke")
+    public String langGraphBuildInvoke(Model model) {
+        model.addAttribute("title", "LangGraph: Build Once, Execute on Invocation");
+        model.addAttribute("currentPath", "mcp/langgraph-build-invoke");
+        return "langgraph-build-invoke";
+    }
+
+    @GetMapping("/learn/mcp/langgraph-with-without-mcp")
+    public String langGraphWithWithoutMcp(Model model) {
+        model.addAttribute("title", "LangGraph Without MCP vs. With MCP");
+        model.addAttribute("currentPath", "mcp/langgraph-with-without-mcp");
+        return "langgraph-with-without-mcp";
+    }
+
  @GetMapping("/runbook")
  public String runbook(Model model) {
   model.addAttribute("title", "Deployment Runbook");

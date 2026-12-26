@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body>
+<nav th:replace="~{layout :: nav}"></nav>
+
+<header class="tc-page-band">
+  <div class="container-xxl">
+    <div class="tc-eyebrow-light">MCP · Workflow orchestration</div>
+    <h1><i class="bi bi-diagram-3"></i> LangGraph: Build Once, Execute on Invocation</h1>
+    <p class="tc-page-subtitle mb-0">Understand how ordinary Python functions become a stateful workflow, and how the compiled graph executes the appropriate path for each request.</p>
+  </div>
+</header>
+
+<main class="container-xxl tc-content">
+  <section id="diagram" class="card p-3 p-md-4 mb-4">
+    <h2 class="tc-section-title">Two phases of a LangGraph workflow</h2>
+    <figure class="mb-0">
+      <a th:href="@{/img/lang-graph-1.png}" target="_blank" rel="noopener noreferrer">
+        <img th:src="@{/img/lang-graph-1.png}" class="img-fluid w-100 rounded-3 border"
+             alt="Two-panel LangGraph diagram. Top: register Python nodes and connect conditional edges, then compile. Bottom: invoke the same graph with state and follow the Yes branch to request approval."
+             width="1672" height="941">
+      </a>
+      <figcaption class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+        <span class="small text-muted">Upper panel: graph construction. Lower panel: execution with a specific input state.</span>
+        <a th:href="@{/img/lang-graph-1.png}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-arrows-fullscreen me-1"></i> View full-size diagram
+        </a>
+      </figcaption>
+    </figure>
+  </section>
+
+  <div class="row g-4">
+    <article class="col-lg-9 tc-main-col">
+      <section id="what-is-langgraph" class="tc-section mt-0">
+        <h2 class="tc-section-title">1. What is LangGraph?</h2>
+        <p><strong>LangGraph is a Python library for building and running stateful workflows and agents.</strong> It gives us an execution engine that coordinates custom business functions, model calls, tool calls and decision points in a graph.</p>
+        <p>Think of it as a workflow engine embedded in your Python application. A developer defines what each function does and how control can move between functions. LangGraph executes this definition with the input provided at runtime.</p>
+        <div class="row g-3 my-2">
+          <div class="col-md-6"><div class="card p-3 h-100"><h3 class="h6 text-primary">What developers provide</h3><ul class="mb-0"><li>Python business functions</li><li>The shared state schema</li><li>Allowed transitions and decision logic</li><li>Business rules, error handling and integrations</li></ul></div></div>
+          <div class="col-md-6"><div class="card p-3 h-100"><h3 class="h6 text-primary">What LangGraph provides</h3><ul class="mb-0"><li>Graph construction and execution</li><li>State propagation and merging</li><li>Conditional routing, loops and parallel branches</li><li>Optional checkpointing and interruption/resumption when configured</li></ul></div></div>
+        </div>
+        <p class="mt-3 mb-0">LangGraph is not an LLM and does not require one. A graph may execute purely deterministic Python code, LLM calls, or a combination of both. Installing LangGraph alone does not give an agent business permissions or external system access.</p>
+      </section>
+
+      <section id="building-blocks" class="tc-section">
+        <h2 class="tc-section-title">2. The five building blocks</h2>
+        <div class="table-responsive">
+          <table class="table table-tc table-bordered align-middle bg-white">
+            <thead><tr><th>Concept</th><th>Role in a LangGraph workflow</th><th>Example in the diagram</th></tr></thead>
+            <tbody>
+              <tr><td><strong>State</strong></td><td>Shared data passed through the graph. Nodes return updates to that data.</td><td><code>quantity</code>, <code>approval_required</code>, <code>approval_status</code></td></tr>
+              <tr><td><strong>Node</strong></td><td>A registered Python callable that performs a unit of work.</td><td><code>assess_inventory</code>, <code>auto_process</code>, <code>request_approval</code></td></tr>
+              <tr><td><strong>Edge</strong></td><td>An ordinary link specifying where control goes next.</td><td><code>START</code> to <code>assess_inventory</code></td></tr>
+              <tr><td><strong>Conditional edge</strong></td><td>A routing function evaluates state and chooses the next node or nodes.</td><td>Yes / No decision on human approval</td></tr>
+              <tr><td><strong>Compiled graph</strong></td><td>Executable workflow created from the graph definition, reusable for different inputs.</td><td><code>graph = builder.compile()</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><code>START</code> and <code>END</code> are special graph markers, not your business functions. The diamond represents a conditional routing function attached to a node, not an extra business node that must be registered separately.</p>
+      </section>
+
+      <section id="build-phase" class="tc-section">
+        <h2 class="tc-section-title">3. Phase 1 — Build the graph (upper panel)</h2>
+        <ol>
+          <li><strong>Define the state.</strong> Specify the data that functions can read and update.</li>
+          <li><strong>Write ordinary Python functions.</strong> For example, <code>assess_inventory(state)</code> assesses the input.</li>
+          <li><strong>Register functions as named nodes.</strong> <code>builder.add_node("assess_inventory", assess_inventory)</code> associates the node name with the function itself, without calling it.</li>
+          <li><strong>Connect normal edges.</strong> <code>builder.add_edge(START, "assess_inventory")</code> specifies the first step.</li>
+          <li><strong>Connect conditional edges.</strong> <code>builder.add_conditional_edges(...)</code> registers routing logic and its possible destinations. Both the Yes and No paths exist in the graph definition.</li>
+          <li><strong>Compile the graph.</strong> <code>graph = builder.compile()</code> prepares a runnable workflow. Compilation does not execute the business node functions for a procurement request.</li>
+        </ol>
+        <div class="alert alert-primary mb-0"><strong>Remember:</strong> At this point the workflow is ready, but no request has traversed it. Both branches are definitions of possible execution paths.</div>
+      </section>
+
+      <section id="execution-phase" class="tc-section">
+        <h2 class="tc-section-title">4. Phase 2 — Invoke the graph (lower panel)</h2>
+        <p>The lower panel depicts an example invocation with <code>quantity = 80</code> and a positive approval requirement. Follow the green arrows:</p>
+        <ol>
+          <li>The application calls <code>graph.invoke(input_state)</code>.</li>
+          <li>LangGraph begins at <code>START</code> and calls <code>assess_inventory(state)</code>.</li>
+          <li>The function returns state updates. LangGraph merges them into the workflow state.</li>
+          <li>The conditional routing function reads the updated state. Here it chooses <strong>Yes</strong>.</li>
+          <li>Only <code>request_approval(state)</code> executes on this branch. The grey <code>auto_process(state)</code> node is skipped for this invocation.</li>
+          <li>The workflow reaches <code>END</code> and returns the final state, including <code>approval_status = PENDING</code>.</li>
+        </ol>
+        <p>A subsequent invocation with a different input can take the other branch. The application does not need to build a new graph each time. This example records a pending status and ends; it does not implement a durable human approval pause. LangGraph supports such patterns through explicitly configured interruptions and checkpointing.</p>
+      </section>
+
+      <section id="working-example" class="tc-section">
+        <h2 class="tc-section-title">5. A minimal Python example of both phases</h2>
+        <p>This example uses an illustrative threshold of 50 units, not RollingStone's production or sandbox authority rules. It runs locally with the <code>langgraph</code> package installed: no LLM, credentials, MCP server, database, or purchase order is involved.</p>
+        <div class="tc-code mb-3">
+          <div class="tc-code-head"><span>Terminal · Python virtual environment</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div>
+          <pre th:inline="none"><code>python -m pip install langgraph</code></pre>
+        </div>
+        <div class="tc-code">
+          <div class="tc-code-head"><span>Python · langgraph_example.py</span><button class="btn btn-sm btn-outline-primary tc-copy" type="button">Copy</button></div>
+          <pre th:inline="none"><code>from typing import Literal, NotRequired, TypedDict
+from langgraph.graph import StateGraph, START, END
+
+
+class State(TypedDict):
+    quantity: int
+    approval_required: NotRequired[bool]
+    approval_status: NotRequired[str]
+
+
+def assess_inventory(state: State) -> dict:
+    return {"approval_required": state["quantity"] &gt; 50}
+
+
+def needs_approval(state: State) -> Literal["yes", "no"]:
+    return "yes" if state["approval_required"] else "no"
+
+
+def auto_process(state: State) -> dict:
+    return {"approval_status": "NOT_REQUIRED"}
+
+
+def request_approval(state: State) -> dict:
+    return {"approval_status": "PENDING"}
+
+
+# PHASE 1: BUILD AND COMPILE
+builder = StateGraph(State)
+
+builder.add_node("assess_inventory", assess_inventory)
+builder.add_node("auto_process", auto_process)
+builder.add_node("request_approval", request_approval)
+
+builder.add_edge(START, "assess_inventory")
+builder.add_conditional_edges(
+    "assess_inventory",
+    needs_approval,
+    {
+        "yes": "request_approval",
+        "no": "auto_process",
+    },
+)
+builder.add_edge("auto_process", END)
+builder.add_edge("request_approval", END)
+
+graph = builder.compile()
+
+
+# PHASE 2: INVOKE THE SAME COMPILED GRAPH TWICE
+for quantity in (80, 30):
+    result = graph.invoke({"quantity": quantity})
+    print(result)</code></pre>
+        </div>
+        <h3 class="h6 mt-3">Expected results</h3>
+        <div class="table-responsive">
+          <table class="table table-bordered bg-white">
+            <thead><tr><th>Input quantity</th><th>Selected branch</th><th>Final approval status</th></tr></thead>
+            <tbody><tr><td>80</td><td>request_approval</td><td><code>PENDING</code></td></tr><tr><td>30</td><td>auto_process</td><td><code>NOT_REQUIRED</code></td></tr></tbody>
+          </table>
+        </div>
+        <p>In this code, <code>assess_inventory</code> computes <code>approval_required</code> from the quantity rather than requiring the caller to supply that derived value.</p>
+      </section>
+
+      <section id="mcp-relationship" class="tc-section">
+        <h2 class="tc-section-title">6. How LangGraph and MCP work together</h2>
+        <p>In an enterprise procurement design, a LangGraph node can contain ordinary Python code that invokes an MCP tool. The MCP server then exposes a standardized interface to a capability, such as reading inventory from a secured Spring Boot REST API.</p>
+        <div class="diagram-layer"><div class="diagram-nodes"><div class="diagram-node">LangGraph workflow</div></div></div>
+        <div class="flow-arrow"><i class="bi bi-arrow-down"></i></div>
+        <div class="diagram-layer"><div class="diagram-nodes"><div class="diagram-node">Custom Python node</div><div class="diagram-node">MCP client / tool call</div></div></div>
+        <div class="flow-arrow"><i class="bi bi-arrow-down"></i></div>
+        <div class="diagram-layer"><div class="diagram-nodes"><div class="diagram-node">Secured MCP server</div><div class="diagram-node">Spring Boot REST API</div><div class="diagram-node">MySQL</div></div></div>
+        <div class="table-responsive mt-3">
+          <table class="table table-bordered bg-white">
+            <thead><tr><th>Technology</th><th>Responsibility</th></tr></thead>
+            <tbody>
+              <tr><td><strong>LangGraph</strong></td><td>Orchestrates the control flow and workflow state.</td></tr>
+              <tr><td><strong>LLM (optional)</strong></td><td>Interprets language and supplies reasoning or tool-selection suggestions.</td></tr>
+              <tr><td><strong>MCP</strong></td><td>Standardizes discovering and calling external tools.</td></tr>
+              <tr><td><strong>Keycloak</strong></td><td>Issues tokens and supports identity and authorization controls.</td></tr>
+              <tr><td><strong>REST API and database</strong></td><td>Enforce business rules, permissions, budgets, approval quorum and transactional integrity.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>This is a teaching model for enterprise orchestration; the simplified example does not claim that every existing Alex workflow is implemented with LangGraph or that a routing outcome authorizes a real purchase.</p>
+      </section>
+
+      <section id="summary" class="tc-section">
+        <h2 class="tc-section-title">7. The mental model</h2>
+        <div class="card p-3">
+          <p class="mb-2"><strong>Build phase:</strong> Define functions, state, and permitted transitions. Compile the graph.</p>
+          <p class="mb-0"><strong>Invocation phase:</strong> Provide data. Execute the nodes selected by the graph, update state, and return the result.</p>
+        </div>
+        <p class="mt-3">Official reference: <a href="https://docs.langchain.com/oss/python/langgraph/use-graph-api" target="_blank" rel="noopener noreferrer">LangGraph Graph API guide</a>.</p>
+        <div class="tc-pager">
+          <a class="btn btn-outline-primary" th:href="@{/learn/mcp/fundamentals}"><i class="bi bi-arrow-left"></i> MCP fundamentals</a>
+          <a class="btn btn-primary" th:href="@{/learn/mcp/langgraph-mental-model}">MCP explained through LangGraph <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </section>
+    </article>
+
+    <aside class="col-lg-3 tc-side-col">
+      <nav class="card p-3 tc-side" aria-label="On this page">
+        <h2 class="h6 mb-1">On this page</h2>
+        <a href="#diagram">Two-phase diagram</a>
+        <a href="#what-is-langgraph">1. What is LangGraph?</a>
+        <a href="#building-blocks">2. Five building blocks</a>
+        <a href="#build-phase">3. Build the graph</a>
+        <a href="#execution-phase">4. Invoke the graph</a>
+        <a href="#working-example">5. Python example</a>
+        <a href="#mcp-relationship">6. LangGraph and MCP</a>
+        <a href="#summary">7. The mental model</a>
+        <hr class="my-2">
+        <a th:href="@{/}">All lessons</a>
+      </nav>
+    </aside>
+  </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>
